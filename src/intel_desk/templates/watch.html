@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block head %}{% if busy %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}{{ watch.title }}{% endblock %}
+{% block content %}
+<h1 dir="auto">{{ watch.title }}</h1>
+<p dir="auto">{{ watch.task.text }}</p>
+<p class="muted">Checked {{ every }}.
+{% if busy %}Checking now, which can take a few minutes.
+{% elif watch.paused %}Paused.
+{% else %}Next check {{ watch.next_check[:16]|replace("T", " ") }} UTC.{% endif %}
+{% if mode != "offline" %}All watches spent ${{ "%.2f"|format(spent) }} of ${{ "%.2f"|format(budget) }} this month.{% endif %}</p>
+{% if mode != "offline" and spent >= budget %}<p class="failed"><b>The monthly budget is used up, so checks wait until next month.</b> Raise INTEL_WATCH_BUDGET to go on.</p>{% endif %}
+{% if watch.error %}<p class="failed"><b>The last check failed.</b> <span dir="auto">{{ watch.error }}</span></p>{% endif %}
+{% if watch.alert_error %}<p class="failed"><b>An alert was not sent.</b> {{ watch.alert_error }}. It is tried again every 10 minutes.</p>{% endif %}
+{% if not telegram %}<p class="muted">Changes are shown here. To get them on Telegram as well, see the user guide.</p>{% endif %}
+<div class="actions">
+  {% if not busy %}<form method="post" action="/watches/{{ watch.id }}/check"><button>Check now</button></form>{% endif %}
+  {% if watch.paused %}<form method="post" action="/watches/{{ watch.id }}/resume"><button class="plain">Resume</button></form>
+  {% else %}<form method="post" action="/watches/{{ watch.id }}/pause"><button class="plain">Pause</button></form>{% endif %}
+  <details><summary>Delete</summary><form method="post" action="/watches/{{ watch.id }}/delete"><button class="plain">Delete this watch and keep its reports</button></form></details>
+</div>
+
+{% if watch.history %}
+<h2>Checks</h2>
+<ul class="rows">
+{% for h in watch.history[:20] %}
+  <li>{{ h.at[:16]|replace("T", " ") }} UTC ·
+  {% if h.state == "failed" %}<span class="failed">Failed.</span> <span dir="auto">{{ h.error }}</span>
+  {% elif h.first %}<a href="/reports/{{ h.report }}">First report</a>, {{ h.changes }} {{ "findings" if watch.assessed else "passages" }}
+  {% elif h.changes %}<a href="/reports/{{ h.report }}">{{ h.changes }} {{ "change" if h.changes == 1 else "changes" }}</a>
+  {% elif h["items"] %}No change. {{ h["items"] }} new sources added nothing.
+  {% else %}Nothing new{% endif %}{% if h.cost %} <span class="muted">${{ "%.2f"|format(h.cost) }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if findings %}
+<h2>What is known now</h2>
+<ul class="rows">
+{% for f in findings %}
+  <li><span dir="auto">{{ f.statement }}</span><br><span class="muted">{{ f.confidence|capitalize }} confidence{% if f.against %} · <span class="failed">disputed</span>{% endif %} · changed {{ f.changed }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

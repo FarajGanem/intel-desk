@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="{{ r.task.language }}" dir="{{ t.dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{ r.plan.title }}</title>
+<style>
+  {% include "report.css" %}
+</style>
+</head>
+<body>
+{% from "parts.html" import cite, quote, marks, register with context %}
+{% macro bullets(title, entries) %}{% if entries %}<h2>{{ title }}</h2><ul>{% for entry in entries %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+<article>
+<p class="type">{{ t.report }}</p>
+<h1 dir="auto">{{ r.plan.title }}</h1>
+<dl>
+  <dt>{{ t.task }}</dt><dd dir="auto">{{ r.task.text }}</dd>
+  <dt>{{ t.period }}</dt><dd><bdi dir="ltr">{{ r.task.since.strftime("%Y-%m-%d") }} – {{ r.created.strftime("%Y-%m-%d") }}</bdi></dd>
+  <dt>{{ t.written }}</dt><dd><bdi dir="ltr">{{ r.created.strftime("%Y-%m-%d %H:%M") }} UTC</bdi></dd>
+  <dt>{{ t.basis }}</dt><dd>{{ t.basis_text.format(items=r["items"]|length, origins=origins, seen=r.seen) }}</dd>
+  <dt>{{ t.analysis }}</dt><dd>{% if r.assessed %}<bdi dir="ltr">{{ r.engine }}</bdi>{% else %}{{ t.offline }}{% endif %}</dd>
+</dl>
+{% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
+
+{% if r.summary %}
+<h2>{{ t.summary }}</h2>
+<ul class="points">
+{% for point in r.summary %}
+  <li>{{ point.text }} <span class="small">{% for n in point.findings %}<a href="#f{{ n }}">{{ n }}</a>{{ ", " if not loop.last }}{% endfor %} · <span class="{{ point.confidence }}">{{ t.confidence }}: {{ t[point.confidence] }}</span></span></li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>{{ t.findings if r.assessed else t.passages }}</h2>
+{% if not r["items"] %}<p>{{ t.empty }}</p>{% endif %}
+{% for question in r.plan.questions if r["items"] %}
+{% set number = loop.index %}
+{% if r.assessed %}<h3 dir="auto">{{ question }}</h3>{% endif %}
+{% for f in r.findings if f.question == number %}
+<section class="finding" id="f{{ f.number }}">
+  {% if f.kind == "excerpt" %}
+  {{ quote(f.evidence[0]) }}
+  {% else %}
+  <p class="statement">{{ f.number }}. {{ f.statement }}</p>
+  {{ marks(f) }}
+  {% if f.reasoning %}<p>{{ f.reasoning }}</p>{% endif %}
+  {% for q in f.evidence %}{{ quote(q) }}{% endfor %}
+  {% if f.against %}<div class="against"><p class="small">{{ t.against }}</p>{% for q in f.against %}{{ quote(q) }}{% endfor %}</div>{% endif %}
+  {% for n in f.notes %}<p class="small">{{ note(n) }}</p>{% endfor %}
+  {% endif %}
+</section>
+{% else %}<p class="small">{{ t.none }}</p>
+{% endfor %}
+{% endfor %}
+
+{% if r.events %}
+<h2>{{ t.events }}</h2>
+<table><tr><th>{{ t.date }}</th><th>{{ t.event }}</th><th>{{ t.source }}</th></tr>
+{% for e in r.events %}<tr><td>{{ e.date }}</td><td>{{ e.text }}</td><td>{{ cite(e.quote.item) }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{{ bullets(t.alternatives, r.alternatives) }}
+{{ bullets(t.gaps, r.gaps) }}
+{{ bullets(t.indicators, r.indicators) }}
+
+<h2>{{ t.limits }}</h2>
+{% if r.limits %}<ul>{% for entry in r.limits %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% else %}<p>{{ t.limits_none }}</p>{% endif %}
+{% if r.left_out %}<p>{{ t.left_out.format(n=r.left_out) }}</p>{% endif %}
+
+{% if r["items"] %}
+{{ register() }}
+{% endif %}
+</article>
+</body>
+</html>

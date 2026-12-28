@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f4f2; color: #1d2420; font: 16px/1.55 system-ui, "Segoe UI", Arial, sans-serif; }
+article { max-width: 860px; margin: 28px auto; background: #fff; padding: 48px 56px; border: 1px solid #d9ddd8; }
+h1 { font-size: 30px; line-height: 1.2; margin: 4px 0 20px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #1f4d3f; break-after: avoid; }
+h3 { font-size: 16px; margin: 24px 0 8px; break-after: avoid; }
+a { color: #1b5e4b; }
+.type { color: #1b5e4b; font-weight: 600; margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; font-size: 15px; }
+dt { color: #59635d; } dd { margin: 0; overflow-wrap: anywhere; }
+.draft { margin: 20px 0 0; padding: 10px 14px; background: #fbf3dc; font-size: 15px; }
+.points { padding: 0; margin: 0; list-style: none; }
+.points li { padding: 10px 0; border-bottom: 1px solid #e6e9e5; font-size: 17px; }
+.finding { padding: 14px 0 16px; border-bottom: 1px solid #e6e9e5; }
+.statement { margin: 0 0 6px; font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 14px; color: #47514b; }
+.marks b { color: #1d2420; }
+.high::before, .moderate::before, .low::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; border: 2px solid #1f4d3f; }
+.high::before { background: #1f4d3f; } .moderate::before { background: linear-gradient(0deg, #1f4d3f 50%, #fff 50%); }
+.finding p { margin: 6px 0; }
+blockquote { margin: 8px 0; padding: 2px 0; padding-inline-start: 14px; border-inline-start: 2px solid #b9c3bc; font-size: 15px; color: #333c37; overflow-wrap: anywhere; break-inside: avoid; }
+.against blockquote { border-color: #a8481f; }
+.small { font-size: 14px; color: #59635d; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: start; color: #59635d; font-weight: 600; } th, td { padding: 7px 8px 7px 0; vertical-align: top; border-bottom: 1px solid #e6e9e5; }
+[dir=rtl] th, [dir=rtl] td { padding: 7px 0 7px 8px; }
+td { overflow-wrap: anywhere; } td:first-child { white-space: nowrap; } tr { break-inside: avoid; }
+tr:target { background: #fbf3dc; }
+@media (max-width: 640px) { article { margin: 0; padding: 24px 18px; border: 0; } }
+@page { margin: 18mm 16mm; }
+@media print { body { background: #fff; font-size: 11pt; } article { margin: 0; padding: 0; border: 0; max-width: none; } a { color: inherit; } }
+.before { color: #59635d; } .major { color: #97370f; font-weight: 600; }

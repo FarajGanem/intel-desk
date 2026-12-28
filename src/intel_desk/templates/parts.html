@@ -1,0 +1,19 @@
+{# Pieces that reports and updates share. #}
+{% macro cite(n) %}<a href="#s{{ n }}" dir="ltr">[{{ n }}]</a>{% endmacro %}
+{% macro quote(q) %}<blockquote><bdi>“{{ q.text }}”</bdi> {{ cite(q.item) }} <bdi class="small">{{ items[q.item].source }}</bdi></blockquote>{% endmacro %}
+{% macro marks(f) %}
+  <p class="marks"><span>{{ t[f.kind] }}</span>
+    {% if f.likelihood %}<span>{{ t.likelihood }}: <b>{{ t.terms.get(f.likelihood, f.likelihood) }}</b> <bdi dir="ltr">({{ percent[f.likelihood] }})</bdi></span>{% endif %}
+    <span class="{{ f.confidence }}">{{ t.confidence }}: <b>{{ t[f.confidence] }}</b></span>
+    <span>{{ t.grade }}: <b dir="ltr">{{ grade(f) }}</b></span></p>
+{% endmacro %}
+{% macro register() %}
+<h2>{{ t.register }}</h2>
+<table><tr><th>#</th><th>{{ t.source }}</th><th>{{ t.published }}</th><th>{{ t.rating }}</th></tr>
+{% for i in r["items"] %}
+<tr id="s{{ i.number }}"><td>{{ i.number }}</td><td>{% if link(i.url) %}<a href="{{ i.url }}" rel="noopener noreferrer nofollow"><bdi>{{ i.title or i.url }}</bdi></a>{% else %}<bdi>{{ i.title }}</bdi>{% endif %}<br><span class="small"><bdi>{{ i.source }}</bdi>{% if i.same_as %} · {{ t.repeats }} {{ cite(i.same_as) }}{% endif %}{% if i.excerpt_only %} · {{ t.extract }}{% endif %}</span></td><td>{{ i.published.strftime("%Y-%m-%d") if i.published else t.undated }}</td><td>{{ i.reliability }}</td></tr>
+{% endfor %}
+</table>
+<h2>{{ t.scales }}</h2>
+<ul class="small">{% for line in t.scale_text %}<li>{{ line }}</li>{% endfor %}</ul>
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}{% if run.state == "running" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block title %}{{ run.title }}{% endblock %}
+{% block content %}
+{% if run.watch %}<p><a href="/watches/{{ run.watch }}">Go to this watch</a></p>{% endif %}
+{% if run.state == "done" %}
+<p class="files"><a href="/reports/{{ run.id }}/report.html" target="_blank">Open full page to print</a><a href="/reports/{{ run.id }}/report.md">Markdown</a><a href="/reports/{{ run.id }}/sources.csv">Sources for Excel</a><a href="/reports/{{ run.id }}/evidence.json">Collected evidence</a></p>
+<iframe src="/reports/{{ run.id }}/report.html" title="Report" sandbox="allow-popups"></iframe>
+{% else %}
+<h1 dir="auto">{{ run.title }}</h1>
+{% if run.state == "failed" %}<p class="failed"><b>No report was made.</b> <span dir="auto">{{ run.error }}</span></p>{% else %}<p>Working on it. This usually takes a few minutes.</p>{% endif %}
+<ul class="rows">{% for step in run.steps %}<li>{{ step }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

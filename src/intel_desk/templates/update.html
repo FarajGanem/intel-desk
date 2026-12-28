@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ r.task.language }}" dir="{{ t.dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{ r.plan.title }}</title>
+<style>
+  {% include "report.css" %}
+</style>
+</head>
+<body>
+{% from "parts.html" import cite, quote, marks, register with context %}
+<article>
+<p class="type">{{ t.update_title }}</p>
+<h1 dir="auto">{{ r.plan.title }}</h1>
+<dl>
+  <dt>{{ t.task }}</dt><dd dir="auto">{{ r.task.text }}</dd>
+  <dt>{{ t.last_check }}</dt><dd><bdi dir="ltr">{{ r.since.strftime("%Y-%m-%d %H:%M") }} UTC</bdi></dd>
+  <dt>{{ t.written }}</dt><dd><bdi dir="ltr">{{ r.created.strftime("%Y-%m-%d %H:%M") }} UTC</bdi></dd>
+  <dt>{{ t.basis }}</dt><dd>{{ t.update_basis.format(items=r.new_items|length, seen=r.seen) }}</dd>
+  <dt>{{ t.analysis }}</dt><dd>{% if r.assessed %}<bdi dir="ltr">{{ r.engine }}</bdi>{% else %}{{ t.offline }}{% endif %}</dd>
+</dl>
+{% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
+
+<h2>{{ t.changes if r.assessed else t.new_passages }}</h2>
+{% for c in r.changes %}
+{% set f = c.finding %}
+<section class="finding">
+  {% if c.kind == "passage" %}
+  {{ quote(f.evidence[0]) }}
+  {% else %}
+  <p class="marks"><span>{{ t.kinds[c.kind] }}</span><span class="{{ c.importance }}">{{ t.importance[c.importance] }}</span></p>
+  <p class="statement">{{ c.text if c.kind == "contradiction" else f.statement }}</p>
+  {% if c.kind == "contradiction" %}<p class="before">{{ t.disputed }}: <bdi>{{ c.before }}</bdi></p>
+  {% elif c.kind == "update" %}<p class="before">{{ t.before }}: <bdi>{{ c.before }}</bdi></p>{% endif %}
+  {{ marks(f) }}
+  {% if c.confidence_before and c.confidence_before != f.confidence %}<p class="small">{{ t.confidence_was.format(level=t[c.confidence_before]) }}</p>{% endif %}
+  {% if c.kind != "contradiction" and c.text %}<p>{{ t.compared }}: <bdi>{{ c.text }}</bdi></p>{% endif %}
+  {% if f.reasoning and c.kind in ("new", "update") %}<p>{{ f.reasoning }}</p>{% endif %}
+  {% for q in c.news %}{{ quote(q) }}{% endfor %}
+  {% if c.kind in ("confirmation", "contradiction") %}<details><summary>{{ t.earlier }}</summary>{% for q in f.evidence if q not in c.news %}{{ quote(q) }}{% endfor %}</details>{% endif %}
+  {% if c.indicator %}<p class="small">{{ t.sign }}: <bdi>{{ c.indicator }}</bdi></p>{% endif %}
+  {% for n in c.notes + f.notes %}<p class="small">{{ note(n) }}</p>{% endfor %}
+  {% endif %}
+</section>
+{% endfor %}
+
+<h2>{{ t.limits }}</h2>
+{% if r.limits %}<ul>{% for entry in r.limits %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% else %}<p>{{ t.limits_none }}</p>{% endif %}
+{% if r.left_out %}<p>{{ t.left_out.format(n=r.left_out) }}</p>{% endif %}
+{{ register() }}
+</article>
+</body>
+</html>

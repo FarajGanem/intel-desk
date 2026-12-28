@@ -1,0 +1,91 @@
+# Connects this program to the control center.
+# See https://github.com/FarajGanem/bots-portfolio/blob/main/control-center/CONNECTING.md.
+contract = 1
+name = "intel-desk"
+title = "Intel Desk"
+description = "Collects from websites and Telegram, writes an intelligence report and tells you what changed."
+command = "intel-desk"
+
+[[settings]]
+name = "OPENROUTER_API_KEY"
+label = "OpenRouter key"
+help = "From openrouter.ai/settings/keys. Without it, reports list passages and no assessment."
+secret = true
+
+[[settings]]
+name = "INTEL_MODEL"
+label = "Model on OpenRouter"
+default = "anthropic/claude-opus-5.6"
+
+[[settings]]
+name = "INTEL_MAX_COST"
+label = "Cost limit for one report, in US dollars"
+default = "2"
+
+[[settings]]
+name = "INTEL_WATCH_BUDGET"
+label = "Budget of all watches for one month, in US dollars"
+default = "10"
+
+[[settings]]
+name = "TELEGRAM_BOT_TOKEN"
+label = "Telegram bot token for alerts"
+help = "Optional. The user guide shows how to create a bot."
+secret = true
+
+[[settings]]
+name = "TELEGRAM_CHAT_ID"
+label = "Telegram chat that gets the alerts"
+
+[service]
+label = "Intel Desk"
+args = ["--output", "{output}", "serve", "--port", "{port}"]
+port = 8040
+health = "/health"
+page = "/"
+
+[status]
+args = ["--output", "{output}", "status", "--json"]
+
+[[tasks]]
+id = "report"
+label = "Write a report"
+help = "Takes a few minutes. The report appears under Files."
+args = ["--output", "{output}", "report", "{task}", "--language", "{language}", ["--channel", "{channel}"]]
+
+[[tasks.inputs]]
+name = "task"
+label = "What do you want to know?"
+
+[[tasks.inputs]]
+name = "language"
+label = "Report language"
+type = "choice"
+choices = ["en", "he"]
+
+[[tasks.inputs]]
+name = "channel"
+label = "Public Telegram channel"
+required = false
+
+[[tasks]]
+id = "watch"
+label = "Follow a subject"
+help = "Checks again and reports what changed. It needs the page to be running."
+args = ["--output", "{output}", "watch", "add", "{task}", "--language", "{language}", "--every", "{every}"]
+
+[[tasks.inputs]]
+name = "task"
+label = "What do you want to follow?"
+
+[[tasks.inputs]]
+name = "language"
+label = "Report language"
+type = "choice"
+choices = ["en", "he"]
+
+[[tasks.inputs]]
+name = "every"
+label = "How often"
+type = "choice"
+choices = ["1d", "6h", "1w"]

@@ -1,0 +1,66 @@
+# Where to look, and how far to trust each source.
+#
+# reliability is the Admiralty letter an analyst gives a source:
+#   A completely reliable   B usually reliable   C fairly reliable
+#   D not usually reliable  E unreliable         F cannot be judged
+# A source that is not listed gets F. The letters below are a starting point.
+# Change them to match your own experience with each source.
+
+[[feeds]]
+name = "CISA advisories"
+url = "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+reliability = "A"
+
+[[feeds]]
+name = "BleepingComputer"
+url = "https://www.bleepingcomputer.com/feed/"
+reliability = "B"
+
+[[feeds]]
+name = "Krebs on Security"
+url = "https://krebsonsecurity.com/feed/"
+reliability = "B"
+
+[[feeds]]
+name = "BBC News"
+url = "https://feeds.bbci.co.uk/news/rss.xml"
+reliability = "B"
+
+[[feeds]]
+name = "CoinDesk"
+url = "https://www.coindesk.com/arc/outboundfeeds/rss/"
+reliability = "B"
+
+[[feeds]]
+name = "Cointelegraph"
+url = "https://cointelegraph.com/rss"
+reliability = "C"
+
+# Public Telegram channels, read from the web preview without an account.
+# site is the publisher's website, so that both count as one source.
+# [[channels]]
+# name = "thehackernews"
+# site = "thehackernews.com"
+# reliability = "C"
+
+# Groups and channels your own account already belongs to. Needs telegram-login.
+# Use the public name, or the exact title for a group without one.
+# [[groups]]
+# name = "Example group"
+# reliability = "D"
+
+# Ratings for websites that turn up in a search.
+[ratings]
+"nist.gov" = "A"
+"cisa.gov" = "A"
+"reuters.com" = "B"
+"apnews.com" = "B"
+"bbc.com" = "B"
+"bbc.co.uk" = "B"
+"github.com" = "C"
+"ox.security" = "C"
+"safedep.io" = "C"
+"socket.dev" = "B"
+"stepsecurity.io" = "B"
+"thehackernews.com" = "C"
+"theregister.com" = "B"
