@@ -71,6 +71,7 @@ def test_refused_task_fails_with_the_reason(tmp_path):
         "questions": [],
         "keywords": [],
         "searches": [],
+        "cyber": False,
     }
     desk = make_desk(Analyst(make_llm([answer])))
     with pytest.raises(RunError, match="private person"):

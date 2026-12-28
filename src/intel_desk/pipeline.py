@@ -18,6 +18,8 @@ from .llm import LLMError
 from .models import Item, Picture, Plan, Report, Task, Update
 from .net import Fetcher, FetchError, clean
 from .output import save
+from .threats import traces
+from .vulnerabilities import Lookup, Vulnerability, as_items, changes
 
 MAX_PAGES = 40
 MAX_SEEN = 8000
@@ -33,6 +35,11 @@ class Memory:
 
     seen: list[str] = field(default_factory=list)
     pages: dict[str, str] = field(default_factory=dict)  # last text of the pages asked for
+
+    vulnerabilities: dict[str, list[str]] = field(default_factory=dict)  # urgency, exploited
+
+    def add_vulnerabilities(self, found: list[Vulnerability]) -> None:
+        self.vulnerabilities |= {v.key: [v.urgency, v.exploited] for v in found}
 
     def unseen(self, raw: list[Item]) -> list[Item]:
         seen = set(self.seen)
@@ -149,7 +156,7 @@ class Desk:
             "done",
             title=update.plan.title,
             assessed=update.assessed,
-            changes=len(update.changes),
+            changes=len(update.changes) + len(update.threats.vulnerabilities),
             items=len(update.new_items),
             cost=update.cost,
         )
@@ -169,7 +176,8 @@ class Desk:
         state.step("Planning the collection")
         plan = self.analyst.plan(task)
         limits: list[str] = []
-        raw = self._collect(task, plan, limits, state)
+        found = self._vulnerabilities(task, limits, state)
+        raw = as_items(found) + self._collect(task, plan, limits, state)
         items = select(raw, task, plan.keywords, needed=plan.needed)
         state.step(f"Collected {len(raw)} items, kept {len(items)} that fit the task")
         undated = sum(item.published is None for item in items)
@@ -179,6 +187,13 @@ class Desk:
         if items:
             state.step("Writing and checking the assessment")
             self.analyst.assess(report)
+        report.threats.vulnerabilities = found
+        if plan.cyber:
+            state.step("Listing techniques and technical traces")
+            # Of all the texts that were collected, only those behind a finding are on the subject.
+            cited = {q.item for f in report.findings for q in f.evidence}
+            report.threats.traces = traces([i for i in items if i.number in cited])
+            self.analyst.link(report, [f for f in report.findings if f.kind != "excerpt"])
         report.cost = self.analyst.cost
         report.collected = raw
         save(report, folder)
@@ -194,8 +209,10 @@ class Desk:
         since: dt.datetime,
     ) -> Update:
         plan, limits = picture.plan, []
-        raw = self._collect(task, plan, limits, state)
-        if not raw:
+        found = self._vulnerabilities(task, limits, state)
+        news = changes(found, memory.vulnerabilities)
+        raw = as_items(news) + self._collect(task, plan, limits, state)
+        if not raw and not found:
             raise RunError("no source could be read: " + "; ".join(limits[:3]))
         known = list(picture.items.values())
         first = picture.last_item + 1
@@ -208,14 +225,28 @@ class Desk:
         if items:
             state.step("Comparing them with what was known")
             self.analyst.compare(update, picture)
+        update.threats.vulnerabilities = news
+        if plan.cyber and update.changes:
+            state.step("Listing techniques and technical traces")
+            self.analyst.link(update, [c.finding for c in update.changes if c.kind != "passage"])
         memory.add(raw, items, plan, task.urls)
+        memory.add_vulnerabilities(found)
         update.cost = self.analyst.cost
-        if update.changes:
+        if update.changes or news:
             findings = [change.finding for change in update.changes]
             cited = {q.item for f in findings for q in (*f.evidence, *f.against)}
             update.items = items + [item for item in known if item.number in cited]
+            if plan.cyber:
+                quoted = {q.item for c in update.changes for q in c.news}
+                update.threats.traces = traces([i for i in items if i.number in quoted])
             save(update, folder)
         return update
+
+    def _vulnerabilities(self, task: Task, limits: list[str], state: State) -> list[Vulnerability]:
+        if not task.software:
+            return []
+        lookup = Lookup(self.fetcher, task.since.date(), limits, state.step)
+        return lookup.find(list(task.software))
 
     def _collect(self, task: Task, plan: Plan, limits: list[str], state: State) -> list[Item]:
         items: list[Item] = []

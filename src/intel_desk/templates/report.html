@@ -11,6 +11,7 @@
 </head>
 <body>
 {% from "parts.html" import cite, quote, marks, register with context %}
+{% from "threats.html" import vulnerabilities, links with context %}
 {% macro bullets(title, entries) %}{% if entries %}<h2>{{ title }}</h2><ul>{% for entry in entries %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}{% endmacro %}
 <article>
 <p class="type">{{ t.report }}</p>
@@ -23,6 +24,7 @@
   <dt>{{ t.analysis }}</dt><dd>{% if r.assessed %}<bdi dir="ltr">{{ r.engine }}</bdi>{% else %}{{ t.offline }}{% endif %}</dd>
 </dl>
 {% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
+{% if r.task.software %}<p class="draft">{{ t.handling }}</p>{% endif %}
 
 {% if r.summary %}
 <h2>{{ t.summary }}</h2>
@@ -32,7 +34,7 @@
 {% endfor %}
 </ul>
 {% endif %}
-
+{{ vulnerabilities() }}
 <h2>{{ t.findings if r.assessed else t.passages }}</h2>
 {% if not r["items"] %}<p>{{ t.empty }}</p>{% endif %}
 {% for question in r.plan.questions if r["items"] %}
@@ -61,6 +63,7 @@
 {% for e in r.events %}<tr><td>{{ e.date }}</td><td>{{ e.text }}</td><td>{{ cite(e.quote.item) }}</td></tr>{% endfor %}
 </table>
 {% endif %}
+{{ links() }}
 {{ bullets(t.alternatives, r.alternatives) }}
 {{ bullets(t.gaps, r.gaps) }}
 {{ bullets(t.indicators, r.indicators) }}

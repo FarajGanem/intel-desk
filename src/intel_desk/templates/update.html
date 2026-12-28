@@ -11,6 +11,7 @@
 </head>
 <body>
 {% from "parts.html" import cite, quote, marks, register with context %}
+{% from "threats.html" import vulnerabilities, links with context %}
 <article>
 <p class="type">{{ t.update_title }}</p>
 <h1 dir="auto">{{ r.plan.title }}</h1>
@@ -22,8 +23,9 @@
   <dt>{{ t.analysis }}</dt><dd>{% if r.assessed %}<bdi dir="ltr">{{ r.engine }}</bdi>{% else %}{{ t.offline }}{% endif %}</dd>
 </dl>
 {% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
-
-<h2>{{ t.changes if r.assessed else t.new_passages }}</h2>
+{% if r.task.software %}<p class="draft">{{ t.handling }}</p>{% endif %}
+{{ vulnerabilities() }}
+{% if r.changes %}<h2>{{ t.changes if r.assessed else t.new_passages }}</h2>{% endif %}
 {% for c in r.changes %}
 {% set f = c.finding %}
 <section class="finding">
@@ -45,11 +47,11 @@
   {% endif %}
 </section>
 {% endfor %}
-
+{{ links() }}
 <h2>{{ t.limits }}</h2>
 {% if r.limits %}<ul>{% for entry in r.limits %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% else %}<p>{{ t.limits_none }}</p>{% endif %}
 {% if r.left_out %}<p>{{ t.left_out.format(n=r.left_out) }}</p>{% endif %}
-{{ register() }}
+{% if r["items"] %}{{ register() }}{% endif %}
 </article>
 </body>
 </html>

@@ -12,8 +12,15 @@
 > {{ t.draft }}
 
 {% endif %}
+{% if r.task.software %}
+> {{ t.handling }}
+
+{% endif %}
+{% include "threats.md" %}
+{% if r.changes %}
 ## {{ t.changes if r.assessed else t.new_passages }}
 
+{% endif %}
 {% for c in r.changes %}
 {% set f = c.finding %}
 {% if c.kind == "passage" %}
@@ -57,4 +64,6 @@
 {% endfor %}
 
 {% endif %}
+{% if r["items"] %}
 {% include "register.md" %}
+{% endif %}

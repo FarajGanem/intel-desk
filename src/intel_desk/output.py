@@ -16,7 +16,14 @@ from jinja2 import Environment, FileSystemLoader
 from .grading import LIKELIHOOD
 from .labels import LABELS
 from .models import Report, Update
+from .threats import attack, defang, navigator, stix
+from .vulnerabilities import URGENCY, by_product
 
+MAX_ROWS = 25  # vulnerabilities on the page. The table for Excel has all of them.
+VULNERABILITY_COLUMNS = (
+    "id software version urgency days forensic_triage status exploited ransomware automatable "
+    "total_control estimated cvss epss fixed published url text"
+)
 TEMPLATES = Path(__file__).parent / "templates"
 COLUMNS = "number source title url published collected reliability repeats sha256"
 BROWSERS = (
@@ -35,6 +42,7 @@ BROWSERS = (
 def _view(report: Report | Update) -> dict:
     labels = LABELS[report.task.language]
     items = {item.number: item for item in report.items}
+    products = by_product(report.threats.vulnerabilities, list(report.task.software))
 
     def note(text: str) -> str:
         kind, _, detail = text.partition(":")
@@ -45,6 +53,16 @@ def _view(report: Report | Update) -> dict:
         "t": labels,
         "items": items,
         "note": note,
+        "is_update": isinstance(report, Update),
+        "rows": MAX_ROWS,
+        "urgency": URGENCY,
+        "products": [p for p in products if p.counts or not p.is_package],
+        "clean_packages": sum(p.is_package and not p.counts for p in products),
+        "tactics": lambda number: ", ".join(
+            attack()["tactics"][key] for key in attack()["techniques"][number][1]
+        ),
+        "defang": defang,
+        "percentage": _percentage,
         "percent": LIKELIHOOD,
         "origins": len({item.origin for item in report.items if not item.same_as}),
         "link": lambda url: url if url.startswith(("https://", "http://")) else "",
@@ -52,6 +70,10 @@ def _view(report: Report | Update) -> dict:
             (min(items[q.item].reliability for q in f.evidence), str(f.credibility))
         ),
     }
+
+
+def _percentage(share: float) -> str:
+    return "<1%" if share < 0.01 else ">99%" if share > 0.99 else f"{share:.0%}"
 
 
 def _markdown(text: object) -> str:
@@ -110,7 +132,30 @@ def save(report: Report | Update, folder: Path) -> list[Path]:
         data["findings"] = [asdict(f) for f in report.findings]
     text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
     evidence.write_text(text, encoding="utf-8")
-    return [html, markdown, table, evidence]
+    made = [html, markdown, table, evidence]
+    if report.threats.vulnerabilities:
+        made.append(_save_vulnerabilities(report, folder / "vulnerabilities.csv"))
+    if report.plan.cyber and report.assessed or report.threats.vulnerabilities:
+        extra = {"stix.json": stix(report), "attack-layer.json": navigator(report)}
+        for name, content in extra.items():
+            if name == "stix.json" or content["techniques"]:
+                made.append(folder / name)
+                made[-1].write_text(json.dumps(content, ensure_ascii=False, indent=1), "utf-8")
+    return made
+
+
+def _save_vulnerabilities(report: Report | Update, path: Path) -> Path:
+    t = LABELS[report.task.language]
+    with path.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(VULNERABILITY_COLUMNS.split())
+        for v in report.threats.vulnerabilities:
+            days, triage = v.deadline
+            row = [v.id, v.software, v.version, t["urgency"][v.urgency], days, triage, v.status]
+            row += [v.exploited, v.ransomware, v.automatable, v.total, v.estimated, v.cvss, v.epss]
+            row += [v.fixed, v.published, v.url, v.text]
+            writer.writerow(_cell("" if value is None else value) for value in row)
+    return path
 
 
 def make_pdf(folder: Path) -> Path | None:

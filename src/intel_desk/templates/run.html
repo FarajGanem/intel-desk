@@ -4,7 +4,7 @@
 {% block content %}
 {% if run.watch %}<p><a href="/watches/{{ run.watch }}">Go to this watch</a></p>{% endif %}
 {% if run.state == "done" %}
-<p class="files"><a href="/reports/{{ run.id }}/report.html" target="_blank">Open full page to print</a><a href="/reports/{{ run.id }}/report.md">Markdown</a><a href="/reports/{{ run.id }}/sources.csv">Sources for Excel</a><a href="/reports/{{ run.id }}/evidence.json">Collected evidence</a></p>
+<p class="files"><a href="/reports/{{ run.id }}/report.html" target="_blank">Open full page to print</a><a href="/reports/{{ run.id }}/report.md">Markdown</a><a href="/reports/{{ run.id }}/sources.csv">Sources for Excel</a><a href="/reports/{{ run.id }}/evidence.json">Collected evidence</a>{% for file, label in (("vulnerabilities.csv", "Vulnerabilities for Excel"), ("stix.json", "STIX 2.1"), ("attack-layer.json", "ATT&CK layer")) if file in files %}<a href="/reports/{{ run.id }}/{{ file }}">{{ label }}</a>{% endfor %}</p>
 <iframe src="/reports/{{ run.id }}/report.html" title="Report" sandbox="allow-popups"></iframe>
 {% else %}
 <h1 dir="auto">{{ run.title }}</h1>

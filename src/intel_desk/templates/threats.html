@@ -1,0 +1,52 @@
+{# Parts that only reports on digital threats have. #}
+{% from "parts.html" import cite with context %}
+{% macro vulnerabilities() %}
+{% if r.task.software and not is_update %}
+<h2>{{ t.software }}</h2>
+<table><tr><th>{{ t.product }}</th><th>{{ t.version }}</th><th>{{ t.reach }}</th><th>{{ t.open }}</th><th>{{ t.upgrade_to }}</th></tr>
+{% for p in products %}<tr><td><bdi>{{ p.name }}</bdi></td><td><bdi dir="ltr">{{ p.version or "–" }}</bdi></td><td>{{ t.reach_values[p.exposed] }}</td><td>{% for key in urgency if p.counts[key] %}{{ t.urgency[key] }}: <b>{{ p.counts[key] }}</b>{{ "<br>"|safe if not loop.last }}{% else %}{{ t.none_found }}{% endfor %}</td><td><bdi dir="ltr">{{ p.upgrade or "–" }}</bdi></td></tr>
+{% endfor %}
+</table>
+{% if clean_packages %}<p class="small">{{ t.clean_packages.format(n=clean_packages) }}</p>{% endif %}
+{% endif %}
+{% if r.threats.vulnerabilities %}
+<h2>{{ t.vulnerabilities }}</h2>
+{% for v in r.threats.vulnerabilities[:rows] %}
+<section class="finding">
+  <p class="statement"><a href="{{ v.url }}" rel="noopener noreferrer nofollow" dir="ltr">{{ v.id }}</a> · <bdi>{{ v.software }}{% if v.version %} {{ v.version }}{% endif %}</bdi></p>
+  <p class="marks"><span class="{{ "major" if v.urgency in ("now", "days") }}">{{ t.urgency[v.urgency] }}{% if v.deadline[1] and v.urgency == "days" %}, {{ t.triage }}{% endif %}</span>
+    {% if v.news %}<span>{{ t.news[v.news] }}</span>{% endif %}
+    {% if v.fixed %}<span>{{ t.fixed }}: <b dir="ltr">{{ v.fixed }}</b></span>{% endif %}
+    {% if v.cvss is not none %}<span>CVSS: <b dir="ltr">{{ v.cvss }}</b></span>{% endif %}
+    {% if v.epss is not none %}<span>{{ t.chance }}: <b dir="ltr">{{ percentage(v.epss) }}</b></span>{% endif %}</p>
+  {% if v.exploited %}<p>{{ t.exploited_since.format(date=v.exploited) }}{% if v.ransomware %}, {{ t.ransomware }}{% endif %}.</p>{% endif %}
+  {% if v.status == "malicious" %}<p>{{ t.malicious }}</p>{% endif %}
+  <p class="small"><bdi>{{ v.text|truncate(320) }}</bdi></p>
+  {% if v.status == "unknown" %}<p class="small">{{ t.unknown_version }}</p>{% endif %}
+  {% if v.estimated and v.rated and not v.exploited %}<p class="small">{{ t.estimated }}</p>{% endif %}
+</section>
+{% endfor %}
+{% if r.threats.vulnerabilities|length > rows %}<p>{{ t.more_rows.format(n=r.threats.vulnerabilities|length - rows) }}</p>{% endif %}
+<p class="small">{{ t.urgency_note }}</p>
+{% endif %}
+{% endmacro %}
+{% macro links() %}
+{% set techniques = r.threats.links|selectattr("kind", "equalto", "technique")|list %}
+{% set names = r.threats.links|rejectattr("kind", "equalto", "technique")|list %}
+{% if techniques %}
+<h2>{{ t.techniques }}</h2>
+<table><tr><th>{{ t.technique }}</th><th>{{ t.tactics }}</th><th></th></tr>
+{% for x in techniques %}<tr><td><a href="https://attack.mitre.org/techniques/{{ x.id|replace(".", "/") }}/" rel="noopener noreferrer" dir="ltr">{{ x.id }}</a></td><td><bdi>{{ tactics(x.id) }}</bdi></td><td><bdi><b>{{ x.name }}</b></bdi><br>{{ x.why }}{% if not is_update %} <span class="small">{% for n in x.findings %}<a href="#f{{ n }}">{{ n }}</a>{{ ", " if not loop.last }}{% endfor %}</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+{% if names %}
+<h2>{{ t.names }}</h2>
+<table>{% for x in names %}<tr><td>{{ t.name_kinds[x.kind] }}</td><td><bdi>{{ x.name }}</bdi></td></tr>{% endfor %}</table>
+{% endif %}
+{% if r.threats.traces %}
+<h2>{{ t.traces }}</h2>
+<p class="small">{{ t.traces_note }}</p>
+<table>{% for x in r.threats.traces %}<tr><td>{{ t.trace_kinds[x.kind] }}</td><td><bdi dir="ltr">{{ defang(x.value) if x.kind != "sha256" else x.value }}</bdi> {% for n in x["items"] %}{{ cite(n) }}{% endfor %}</td></tr>{% endfor %}</table>
+{% endif %}
+{% endmacro %}

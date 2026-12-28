@@ -101,7 +101,12 @@ def select(
     now = dt.datetime.now(dt.UTC)
     kept: dict[str, Item] = {}
     for item in items:
-        if item.published and not task.since <= item.published <= now + dt.timedelta(days=1):
+        old_record = item.kind == "record"  # an old vulnerability can still be open
+        if (
+            item.published
+            and not old_record
+            and not task.since <= item.published <= now + dt.timedelta(days=1)
+        ):
             continue
         item.title, item.text = redact(item.title.strip()), redact(item.text.strip())
         if not item.text:

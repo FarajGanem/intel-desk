@@ -85,3 +85,13 @@ def test_the_schedule_checks_what_is_due(tmp_path):
     app = create_app(make_desk, tmp_path, "offline", watches, tick=0.05)
     with TestClient(app, base_url="http://127.0.0.1") as client:
         wait_for(client, f"/watches/{watch.id}", "First report")
+
+
+def test_a_list_of_software_is_enough_for_a_task(client):
+    assert client.post("/tasks", data={"software": ""}).status_code == 422
+    assert client.post("/tasks", data={"software": "pkg:nonsense"}).status_code == 422
+    form = {"software": "pkg:npm/a@1.0"}
+    page = client.post("/tasks", data=form, follow_redirects=False).headers["location"]
+    text = wait_for(client, page, "<iframe")
+    assert "Sources for Excel" in text and "stix.json" not in text  # Nothing was found.
+    assert "npm/a" in client.get(f"{page}/report.html").text

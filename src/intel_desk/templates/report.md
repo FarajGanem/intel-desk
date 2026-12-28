@@ -11,6 +11,10 @@
 > {{ t.draft }}
 
 {% endif %}
+{% if r.task.software %}
+> {{ t.handling }}
+
+{% endif %}
 {% if r.summary %}
 ## {{ t.summary }}
 
@@ -19,6 +23,7 @@
 {% endfor %}
 
 {% endif %}
+{% include "threats.md" %}
 ## {{ t.findings if r.assessed else t.passages }}
 
 {% if not r["items"] %}

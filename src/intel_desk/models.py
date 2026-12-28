@@ -5,6 +5,11 @@ from __future__ import annotations
 import datetime as dt
 import math
 from dataclasses import asdict, dataclass, field
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .software import Software
+    from .vulnerabilities import Vulnerability
 
 
 @dataclass(frozen=True)
@@ -18,6 +23,7 @@ class Task:
     groups: tuple[str, ...] = ()
     use_feeds: bool = True
     use_search: bool = True
+    software: tuple[Software, ...] = ()
     after: dt.datetime | None = None  # a repeated check looks back only to the one before it
 
     @property
@@ -37,6 +43,7 @@ class Plan:
     keywords: list[str]
     searches: list[str]
     needed: int = 1  # how many different keywords a text must contain
+    cyber: bool = False  # about digital threats, so techniques and indicators are listed
 
 
 @dataclass
@@ -116,6 +123,35 @@ class SummaryPoint:
 
 
 @dataclass
+class Link:
+    """A technique or a name that findings mention."""
+
+    kind: str  # technique, malware, tool or actor
+    name: str
+    findings: list[int]
+    id: str = ""  # of a technique
+    why: str = ""
+
+
+@dataclass
+class Trace:
+    """An address or a file fingerprint that a source names as part of an attack."""
+
+    kind: str  # domain, url, ipv4 or sha256
+    value: str
+    items: list[int]
+
+
+@dataclass
+class Threats:
+    """What a report on digital threats has in addition."""
+
+    vulnerabilities: list[Vulnerability] = field(default_factory=list)
+    links: list[Link] = field(default_factory=list)
+    traces: list[Trace] = field(default_factory=list)
+
+
+@dataclass
 class Report:
     task: Task
     plan: Plan
@@ -133,6 +169,7 @@ class Report:
     cost: float = 0.0
     created: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     collected: list[Item] = field(default_factory=list)  # everything read, for a watch
+    threats: Threats = field(default_factory=Threats)
 
     @property
     def assessed(self) -> bool:
@@ -180,6 +217,7 @@ class Update:
     seen: int = 0
     cost: float = 0.0
     created: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
+    threats: Threats = field(default_factory=Threats)
 
     @property
     def assessed(self) -> bool:

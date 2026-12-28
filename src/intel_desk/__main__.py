@@ -17,6 +17,7 @@ from .models import Task
 from .net import Fetcher, FetchError
 from .output import make_pdf
 from .pipeline import Desk, RunError, State, new_folder
+from .software import Software, default_task, read
 from .status import summary
 from .watch import WatchError, Watches, every, interval
 
@@ -47,8 +48,11 @@ def make_watches(args) -> Watches:
 
 
 def make_task(args) -> Task:
+    text = args.task.strip() or default_task(args.software, args.language)
+    if not text:
+        sys.exit("Write what you want to know, or give a list with --software")
     return Task(
-        args.task.strip(),
+        text,
         args.language,
         args.days,
         tuple(args.keywords),
@@ -57,6 +61,7 @@ def make_task(args) -> Task:
         tuple(args.group),
         not args.no_feeds,
         not args.no_search,
+        tuple(args.software),
     )
 
 
@@ -72,6 +77,12 @@ def report(args) -> None:
     print(f"\n{made.plan.title}\n{len(made.findings)} {kind} from {len(made.items)} sources")
     for point in made.summary:
         print(f"- {point.text} [{point.confidence} confidence]")
+    urgent = [v for v in made.threats.vulnerabilities if v.urgency in {"now", "days"}]
+    if made.task.software:
+        found = len(made.threats.vulnerabilities)
+        print(f"{found} vulnerabilities in your software, {len(urgent)} to fix within 3 days")
+    for one in urgent[:10]:
+        print(f"- {one.id} in {one.software} {one.version}")
     if made.cost:
         print(f"Cost: ${made.cost:.2f}")
     if args.pdf and not make_pdf(folder):
@@ -175,6 +186,13 @@ def words(text: str) -> list[str]:
     return [word.strip() for word in text.split(",") if word.strip()]
 
 
+def software(text: str) -> list[Software]:
+    try:
+        return read(Path(text))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def hours(text: str) -> int:
     try:
         return interval(text)
@@ -189,7 +207,10 @@ def days(text: str) -> int:
 
 
 def add_task_options(one: argparse.ArgumentParser) -> None:
-    one.add_argument("task", help="what you want to know, in your own words")
+    one.add_argument("task", nargs="?", default="", help="what you want to know, in your own words")
+    one.add_argument(
+        "--software", type=software, default=[], help="a file that lists your software"
+    )
     one.add_argument("--language", choices=["en", "he"], default="en")
     one.add_argument("--days", type=days, default=30, help="how far back to look (default 30)")
     one.add_argument("--keywords", type=words, default=[], help="extra words, comma separated")

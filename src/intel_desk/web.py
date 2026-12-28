@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .models import Task
 from .pipeline import Desk, RunError, State, new_folder
+from .software import default_task, parse
 from .status import close_interrupted, runs
 from .watch import Watch, WatchError, Watches, every, interval
 
@@ -26,6 +27,9 @@ FILES = {
     "report.md": "text/markdown",
     "sources.csv": "text/csv",
     "evidence.json": "application/json",
+    "vulnerabilities.csv": "text/csv",
+    "stix.json": "application/json",
+    "attack-layer.json": "application/json",
 }
 
 
@@ -111,6 +115,9 @@ def create_app(
             raise HTTPException(404, "No such report")
         return run
 
+    def files(name: str) -> list[str]:
+        return [file for file in FILES if (output / name / file).is_file()]
+
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -129,22 +136,31 @@ def create_app(
     @app.post("/tasks")
     def start(
         request: Request,
-        task: Annotated[str, Form(min_length=5, max_length=2000)],
+        task: Annotated[str, Form(max_length=2000)] = "",
         language: Annotated[Literal["en", "he"], Form()] = "en",
         days: Annotated[int, Form(ge=1, le=365)] = 30,
         keywords: Annotated[str, Form(max_length=1000)] = "",
         channels: Annotated[str, Form(max_length=1000)] = "",
         urls: Annotated[str, Form(max_length=5000)] = "",
+        software: Annotated[str, Form(max_length=100_000)] = "",
         repeat: Annotated[Literal["", "6h", "1d", "1w"], Form()] = "",
     ):
         own_page_only(request)
+        try:
+            listed = tuple(parse(software))
+        except ValueError as error:
+            raise HTTPException(422, f"Software: {error}") from error
+        task = task.strip() or default_task(listed, language)
+        if len(task) < 5:
+            raise HTTPException(422, "Write what you want to know, or list software")
         job = Task(
-            task.strip(),
+            task,
             language,
             days,
             keywords=split(keywords),
             channels=split(channels),
             urls=split(urls),
+            software=listed,
         )
         if repeat:
             watch = watches.add(job, interval(repeat))
@@ -187,7 +203,9 @@ def create_app(
 
     @app.get("/reports/{name}", response_class=HTMLResponse)
     def show(request: Request, name: str):
-        return templates.TemplateResponse(request, "run.html", {"run": find(name), "mode": mode})
+        return templates.TemplateResponse(
+            request, "run.html", {"run": find(name), "mode": mode, "files": files(name)}
+        )
 
     @app.get("/reports/{name}/{file}")
     def download(name: str, file: str):

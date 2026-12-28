@@ -10,6 +10,7 @@ import httpx
 
 from .labels import LABELS
 from .models import Change, Update
+from .vulnerabilities import Vulnerability
 
 MAX_MESSAGE = 4000  # Telegram allows 4096 characters
 MAX_CHANGES = 6
@@ -71,13 +72,28 @@ def worth_telling(update: Update) -> list[Change]:
     return [change for change in update.changes if change.importance != "minor"]
 
 
+def urgent(update: Update) -> list[Vulnerability]:
+    """Attacks that already happen, and whatever CISA's table gives three days or less."""
+    return [
+        v for v in update.threats.vulnerabilities if v.exploited or v.urgency in {"now", "days"}
+    ]
+
+
 def message(title: str, update: Update) -> str:
     """The changes that matter, most important first, with a link to each source."""
     t = LABELS[update.task.language]
     told = worth_telling(update)
+    alarms = urgent(update)
     items = {item.number: item for item in update.items}
-    text = f"<b>{safe(title, 200)}</b>\n{t['changes']}: {len(told)}"
+    text = f"<b>{safe(title, 200)}</b>\n{t['changes']}: {len(told) + len(alarms)}"
     shown = 0
+    for one in alarms[:MAX_CHANGES]:
+        link = f'<a href="{escape(one.url, quote=True)}">{escape(one.id)}</a>'
+        text += f"\n\n🔴 <b>{t['urgency'][one.urgency]}</b>\n{link}, {safe(one.software, 80)}. "
+        text += t["news"][one.news]
+        if one.fixed:
+            text += f". {t['fixed']}: {safe(one.fixed, 40)}"
+        shown += 1
     for change in told[:MAX_CHANGES]:
         links = {}
         for quote in change.news:
@@ -98,8 +114,9 @@ def message(title: str, update: Update) -> str:
             break
         text += block
         shown += 1
-    if len(told) > shown:
-        text += "\n\n" + t["more_changes"].format(n=len(told) - shown)
+    if len(told) + len(alarms) > shown:
+        left = len(told) + len(alarms) - shown
+        text += "\n\n" + t["more_changes"].format(n=left)
     return text
 
 

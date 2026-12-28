@@ -15,6 +15,7 @@ PLAN_ANSWER = {
     "questions": ["What happened?"],
     "keywords": ["port"],
     "searches": ["port closure"],
+    "cyber": False,
 }
 
 

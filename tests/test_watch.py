@@ -10,7 +10,9 @@ from intel_desk.analyst import Analyst, OfflineAnalyst
 from intel_desk.config import Source, Sources
 from intel_desk.models import Task
 from intel_desk.pipeline import Desk
+from intel_desk.software import Software
 from intel_desk.status import runs, summary
+from intel_desk.vulnerabilities import OSV
 from intel_desk.watch import WatchError, Watches, every, interval
 
 FIRST = "The port closed on Monday after a crane fell across two berths, the harbour master said."
@@ -28,6 +30,7 @@ class World:
         self.sent = []
         self.telegram_status = 200
         self.answers = None
+        self.databases = {}
         client = httpx.Client(transport=httpx.MockTransport(self._telegram))
         telegram = alerts.Telegram("secret-token", "42", client)
         self.watches = Watches(output, telegram, budget, now=lambda: self.clock)
@@ -46,6 +49,7 @@ class World:
         )
         feed = f'<?xml version="1.0"?><rss version="2.0"><channel>{entries}</channel></rss>'
         pages = {} if self.down else {"https://n.example/rss": (200, "text/xml", feed)}
+        pages |= self.databases
         analyst = OfflineAnalyst()
         if self.answers is not None:
             analyst = Analyst(make_llm(self.answers))
@@ -94,6 +98,7 @@ def test_the_model_updates_the_picture(world, tmp_path):
         "questions": ["Is the port open?"],
         "keywords": ["port"],
         "searches": [],
+        "cyber": False,
     }
     finding = {
         "question": 1,
@@ -160,6 +165,7 @@ def test_a_refused_task_is_paused(world):
         "questions": [],
         "keywords": [],
         "searches": [],
+        "cyber": False,
     }
     watch = world.watches.add(TASK, 24)
     world.answers = [refused]
@@ -280,3 +286,25 @@ def test_intervals():
         "every 2 days",
         "every week",
     ]
+
+
+def test_a_new_vulnerability_in_listed_software_is_an_alert(world, tmp_path):
+    def answer(content):
+        return (200, "application/json", json.dumps(content))
+
+    world.databases[f"{OSV}/querybatch"] = answer({"results": [{}]})
+    software = (Software("pkg:npm/a@1.0", exposed=False),)
+    watch = world.watches.add(Task("Threats", use_search=False, software=software), 24)
+    assert world.watches.get(watch.id).task.software == software  # Kept in the file.
+    assert world.check(watch.id)["first"]
+
+    malware = {"id": "MAL-2026-1", "summary": "Malicious code in a", "published": "2026-01-01"}
+    world.databases[f"{OSV}/querybatch"] = answer({"results": [{"vulns": [{"id": "MAL-2026-1"}]}]})
+    world.databases[f"{OSV}/vulns/MAL-2026-1"] = answer(malware)
+    changed = world.check(watch.id, days=1)
+    assert changed["changes"] >= 1 and "MAL-2026-1" in world.sent[-1]
+    page = (tmp_path / changed["report"] / "report.html").read_text()
+    assert "MAL-2026-1" in page
+
+    sent = len(world.sent)
+    assert world.check(watch.id, days=1)["changes"] == 0 and len(world.sent) == sent

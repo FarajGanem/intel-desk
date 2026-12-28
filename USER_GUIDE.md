@@ -24,6 +24,7 @@ intel-desk report "How are ransomware groups getting into hospitals in Europe?" 
 |---|---|
 | `--days 60` | Look back up to 365 days. The default is 30 |
 | `--language he` | Write the report in Hebrew |
+| `--software list.txt` | Check a list of software. See below |
 | `--keywords "ransomware,NHS"` | Add words that a relevant text would contain |
 | `--url https://...` | Include a page. Can be repeated |
 | `--channel name` | Read a public Telegram channel. Can be repeated |
@@ -72,6 +73,47 @@ You also get one message when a watch starts, and one when three checks in a row
 ### What it costs
 
 In our tests a check with news cost $0.34 to $0.51. A check that finds nothing new pays for the web search only. All watches together stop for the rest of the month at `INTEL_WATCH_BUDGET`, which is $10 unless you change it. That is about 20 to 30 checks with news, so a busy subject checked daily can use all of it. Choose a weekly check, or `--no-search` to rely on feeds and Telegram.
+
+## Check your software
+
+Write one product per line: name, version, and whether it can be reached from the internet.
+
+```text
+nginx, 1.30.2, exposed
+PostgreSQL, 16.1, internal
+pkg:npm/lodash@4.17.20
+```
+
+Then run `intel-desk report --software list.txt`, or open **Check software for vulnerabilities** on the page and paste the list. You can leave the task empty to ask about threats to everything on the list. With `watch add` the list is checked again and again.
+
+- **Products** such as servers and firewalls: use the name that the vendor uses. If nothing matches, the report suggests similar names. Up to 25 products.
+- **Packages** of a programming language: write a [package URL](https://github.com/package-url/purl-spec), or give a CycloneDX JSON file that your build tool made. Up to 1,000 packages.
+- **Exposed or internal** changes the time to fix. If you leave it out, the program counts it as exposed, which is the careful choice.
+- **Without a version** only recent vulnerabilities are listed, and the report says how many older ones it could not check.
+
+| In the report | Meaning |
+|---|---|
+| Remove now | The package itself is malicious |
+| Fix within 3, 14 or 60 days | From the table in CISA's directive BOD 26-04. It binds US federal agencies and is a sound guide for others |
+| Look for signs of an attack too | An update alone is not enough, because attackers may already be inside |
+| Fix with the next upgrade | No sign that it needs to be sooner |
+| Not rated yet | The databases have no rating. Read the text and decide |
+| Chance of exploitation | EPSS, a statistical forecast for the next 30 days for all users, not for you |
+| Fixes all that have a fix | The lowest version that closes every vulnerability with a known fix. It can belong to a newer release line, so check the vendor's notes first |
+
+A report on software also has these files:
+
+| File | Use it for |
+|---|---|
+| `vulnerabilities.csv` | The full list in Excel. The page shows the first 25 |
+| `stix.json` | Import into a threat intelligence platform such as MISP or OpenCTI |
+| `attack-layer.json` | Open in [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) |
+
+Reports on other digital threats have the last two as well, when a finding supports them.
+
+**This is not a scanner.** It knows only what you list, and it does not see settings, missing features or fixes that a Linux distribution added without changing the version number.
+
+**The report shows your weak points.** It is marked TLP:AMBER, which means: share it only with people who need it.
 
 ## What you get
 
@@ -140,9 +182,10 @@ A quote proves that the source said it. It does not prove that it is true.
 ## Privacy, law and cost
 
 - With a key, the task and up to 40 collected texts go to OpenRouter and the provider of the model. Do not include secrets in a task.
+- A software list goes out in parts. Product names go to NVD without versions. Names and versions of packages go to OSV. The model gets names without versions.
 - Research leaves traces: the sites you read see your internet address.
 - Follow the law and the terms of the sites you use. Laws on personal data also apply to public information.
-- A report makes four model requests. In our tests that cost about $0.60 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
+- A report makes four model requests, and five when it is about digital threats. In our tests that cost about $0.60 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
 - A cheaper model can be set with `INTEL_MODEL`. It must support structured outputs.
 
 ## Troubleshooting
@@ -155,5 +198,7 @@ A quote proves that the source said it. It does not prove that it is true.
 | `the cost limit ... was reached` | Raise `INTEL_MAX_COST`, or shorten the period |
 | `the watches used their budget` | Raise `INTEL_WATCH_BUDGET`, or wait for the next month |
 | `the bot may not write to this chat` | Open your bot in Telegram and press Start |
+| `Similar names: ...` | The product was not found. Use one of these names if it is yours |
+| `NVD` did not answer | It limits how often one address may ask. Run the report again after a few minutes |
 | `not signed in` | Run `intel-desk telegram-login` |
 | "Nothing that fits the task was found" | Add `--keywords`, look further back or add sources |

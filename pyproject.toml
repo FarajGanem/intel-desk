@@ -32,7 +32,7 @@ intel-desk = "intel_desk.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-intel_desk = ["templates/*"]
+intel_desk = ["templates/*", "data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -19,6 +19,7 @@ import httpx
 AGENT = "intel-desk"
 USER_AGENT = f"{AGENT}/1.0 (research tool; respects robots.txt)"
 MAX_BYTES = 5_000_000
+MAX_DATA = 40_000_000  # databases send more in one answer than a page
 MAX_REDIRECTS = 5
 MAX_WAIT = 30
 CAMPAIGN = re.compile(r"utm_|at_(medium|campaign)$", re.I)
@@ -77,17 +78,41 @@ class Fetcher:
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
 
-    def get(self, url: str, *, robots: bool = True, pause: float | None = None) -> httpx.Response:
+    def json(self, url: str, body: dict | None = None, *, pause: float = 1.0) -> dict:
+        """Ask a public database. These are made for programs, so robots.txt does not apply."""
+        if body is None:
+            response = self.get(url, robots=False, pause=pause, limit=MAX_DATA)
+        else:
+            self.check(url)
+            response = self._request(url, pause, MAX_DATA, body)
+            if response.status_code != 200:
+                raise FetchError(f"the site answered {response.status_code}")
+        try:
+            found = response.json()
+        except ValueError as error:
+            raise FetchError("the answer could not be read") from error
+        if not isinstance(found, dict):
+            raise FetchError("the answer could not be read")
+        return found
+
+    def get(
+        self,
+        url: str,
+        *,
+        robots: bool = True,
+        pause: float | None = None,
+        limit: int | None = None,
+    ) -> httpx.Response:
         """Download a page. Every redirect is checked like a new address."""
         for _ in range(MAX_REDIRECTS + 1):
             self.check(url)
             if robots and not self._allowed(url):
                 raise FetchError("robots.txt does not allow it")
-            response = self._request(url, self.pause if pause is None else pause)
+            response = self._request(url, self.pause if pause is None else pause, limit)
             if response.status_code == 429:  # Too many requests: wait as asked, then try once more.
                 asked = response.headers.get("retry-after", "")
                 self.sleep(min(int(asked) if asked.isdigit() else 10, MAX_WAIT))
-                response = self._request(url, 0)
+                response = self._request(url, 0, limit)
             if response.is_redirect:
                 url = urljoin(url, response.headers.get("location", ""))
                 continue
@@ -96,17 +121,20 @@ class Fetcher:
             return response
         raise FetchError("too many redirects")
 
-    def _request(self, url: str, pause: float) -> httpx.Response:
+    def _request(
+        self, url: str, pause: float, limit: int | None = None, body: dict | None = None
+    ) -> httpx.Response:
         host = urlsplit(url).netloc
         wait = self._last.get(host, float("-inf")) + pause - time.monotonic()
         if wait > 0:
             self.sleep(wait)
         try:
-            with self.client.stream("GET", url, follow_redirects=False) as response:
-                body = b""
+            method = "POST" if body is not None else "GET"
+            with self.client.stream(method, url, json=body, follow_redirects=False) as response:
+                content = b""
                 for chunk in response.iter_bytes():
-                    body += chunk
-                    if len(body) > MAX_BYTES:
+                    content += chunk
+                    if len(content) > (limit or MAX_BYTES):
                         raise FetchError("the page is too large")
         except httpx.HTTPError as error:
             raise FetchError("the site could not be reached") from error
@@ -118,7 +146,7 @@ class Fetcher:
             if key.lower() not in {"content-encoding", "content-length", "transfer-encoding"}
         }
         return httpx.Response(
-            response.status_code, headers=headers, content=body, request=response.request
+            response.status_code, headers=headers, content=content, request=response.request
         )
 
     def _allowed(self, url: str) -> bool:
