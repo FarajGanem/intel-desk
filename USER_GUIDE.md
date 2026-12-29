@@ -26,6 +26,7 @@ intel-desk report "How are ransomware groups getting into hospitals in Europe?" 
 | `--language he` | Write the report in Hebrew |
 | `--software list.txt` | Check a list of software. See below |
 | `--competitors list.txt` | Compare companies. See below |
+| `--lookalikes list.txt` | Find domains that imitate yours. See below |
 | `--claim` | Treat the task as a claim and trace it. See below |
 | `--keywords "ransomware,NHS"` | Add words that a relevant text would contain |
 | `--url https://...` | Include a page. Can be repeated |
@@ -116,6 +117,30 @@ Reports on other digital threats have the last two as well, when a finding suppo
 **This is not a scanner.** It knows only what you list, and it does not see settings, missing features or fixes that a Linux distribution added without changing the version number.
 
 **The report shows your weak points.** It is marked TLP:AMBER, which means: share it only with people who need it.
+
+## Find domains that imitate yours
+
+Write one line per domain: the name of your brand and the domain. Add other domains that you own, so that they are left out.
+
+```text
+Example, example.com, example.org
+```
+
+Then run `intel-desk report --lookalikes list.txt`, or open **Find domains that imitate yours** on the page. Up to 5 domains. The lookup takes one to five minutes per domain. It works without a key, and with a key the report also covers news about abuse of your name.
+
+| Level | Meaning |
+|---|---|
+| Act now | The page names your brand and asks for a password |
+| Check today | The page names your brand, or the domain is less than 90 days old and has mail or a page of its own |
+| Watch | A new domain without activity, or an older one with mail or a page |
+| No sign seen | Old, a placeholder, without activity, or it leads to your own site |
+
+- **A level is a sign, not proof.** Another business can have a similar name. Look at the page in an isolated browser before you accuse anyone.
+- **First remove your own.** Many companies register similar names to protect themselves. Add these to your list.
+- **If it is phishing:** block the domain in your mail and web filters, and send a complaint with a screenshot to the address in the report. It belongs to the company that registered the domain.
+- **Page could not be opened** means that nobody looked. Check it by hand.
+- **Not every name can be found.** Certificate logs are often busy and return only part of the names. Names of fewer than 5 letters are not searched there.
+- `lookalikes.csv` has all of them for a block list. The addresses in it are not disarmed.
 
 ## Compare competitors
 
@@ -237,6 +262,7 @@ A quote proves that the source said it. It does not prove that it is true.
 
 - With a key, the task and up to 40 collected texts go to OpenRouter and the provider of the model. Do not include secrets in a task.
 - A software list goes out in parts. Product names go to NVD without versions. Names and versions of packages go to OSV. The model gets names without versions.
+- For similar domains, the names go to Google's public DNS, to domain registries and to crt.sh. The program opens the front page of each domain that exists, so its owner can see your internet address.
 - With a list of competitors, the text of their pricing pages goes to the model too, and the addresses of these pages go to the Internet Archive.
 - Research leaves traces: the sites you read see your internet address.
 - Follow the law and the terms of the sites you use. Laws on personal data also apply to public information.

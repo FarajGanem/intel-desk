@@ -212,7 +212,10 @@ If the task lists software, plan for attacks on those products. A separate looku
 their vulnerabilities, so ask who exploits them, how, and what defenders report.
 If the task lists companies, a separate lookup already lists their prices, open jobs and launches.
 So ask what these add up to: where each company is heading, what customers, partners and investors
-say, and what is behind the changes. Put the company names into the keywords and searches."""
+say, and what is behind the changes. Put the company names into the keywords and searches.
+If the task lists brands, a separate lookup already lists domains that resemble theirs. So ask who
+abuses these names in phishing, fake shops, fake apps or fake job offers, how it works, and what the
+brand and defenders say. Put the brand names into the keywords and searches."""
 
 ASSESS_PROMPT = """You are an intelligence analyst. Today is {today}. Answer the numbered questions
 using only the evidence items you are given. Write in {language}, in short, neutral sentences.
@@ -418,6 +421,8 @@ class Analyst:
             content = f"Claim: {content}{CLAIM_NOTE}"
         if task.companies:
             content += "\n\nCompanies: " + ", ".join(f"{c.name} ({c.site})" for c in task.companies)
+        if task.brands:
+            content += "\n\nBrands: " + ", ".join(f"{b.name} ({b.domain})" for b in task.brands)
         answer = self.llm.ask(self._fill(PLAN_PROMPT, task), content, PlanAnswer)
         if answer.scope != "ok":
             raise ScopeError(answer.scope_reason or "This task is outside what the program does.")
@@ -425,7 +430,7 @@ class Analyst:
         keywords = list(dict.fromkeys([*task.keywords, *answer.keywords]))[:20]
         if not questions or not keywords:
             raise LLMError("the model returned an empty plan")
-        cyber = answer.cyber or bool(task.software)
+        cyber = answer.cyber or bool(task.software or task.brands)
         return Plan(answer.title.strip(), questions, keywords, answer.searches[:5], cyber=cyber)
 
     def search(self, plan: Plan, task: Task) -> list[dict]:

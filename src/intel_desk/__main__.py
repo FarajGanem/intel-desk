@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import alerts, competitors
+from . import alerts, competitors, lookalikes
 from .analyst import Analyst, OfflineAnalyst
 from .config import ConfigError, load_env_file, load_sources
 from .labels import LABELS
@@ -51,8 +51,12 @@ def make_watches(args) -> Watches:
 def make_task(args) -> Task:
     text = args.task.strip() or default_task(args.software, args.language)
     text = text or competitors.default_task(args.competitors, args.language)
+    text = text or lookalikes.default_task(args.lookalikes, args.language)
     if not text:
-        sys.exit("Write what you want to know, or give a list with --software or --competitors")
+        sys.exit(
+            "Write what you want to know, or give a list with --software, --competitors or "
+            "--lookalikes"
+        )
     return Task(
         text,
         args.language,
@@ -66,6 +70,7 @@ def make_task(args) -> Task:
         tuple(args.software),
         tuple(args.competitors),
         args.claim,
+        tuple(args.lookalikes),
     )
 
 
@@ -98,6 +103,9 @@ def report(args) -> None:
             f"{len(rival.jobs)} open jobs, {len(rival.opened)} new. "
             f"{len(rival.launches)} announcements"
         )
+    for fakes in made.impersonation:
+        counts = ", ".join(f"{len(fakes.at(name))} {name}" for name in lookalikes.LEVELS[::-1])
+        print(f"{fakes.brand.domain}: {len(fakes.found)} similar domains exist ({counts})")
     if made.cost:
         print(f"Cost: ${made.cost:.2f}")
     if args.pdf and not make_pdf(folder):
@@ -215,6 +223,13 @@ def companies(text: str) -> list[competitors.Company]:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
+def brands(text: str) -> list[lookalikes.Brand]:
+    try:
+        return lookalikes.parse(Path(text).read_text(encoding="utf-8"))
+    except (ValueError, OSError) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def hours(text: str) -> int:
     try:
         return interval(text)
@@ -238,6 +253,12 @@ def add_task_options(one: argparse.ArgumentParser) -> None:
     )
     one.add_argument(
         "--competitors", type=companies, default=[], help="a file that lists companies to compare"
+    )
+    one.add_argument(
+        "--lookalikes",
+        type=brands,
+        default=[],
+        help="a file that lists your domains, to find others that resemble them",
     )
     one.add_argument("--language", choices=["en", "he"], default="en")
     one.add_argument("--days", type=days, default=30, help="how far back to look (default 30)")

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .competitors import Company, Rival
+    from .lookalikes import Brand, Impersonation
     from .rumours import Trail
     from .software import Software
     from .vulnerabilities import Vulnerability
@@ -28,6 +29,7 @@ class Task:
     software: tuple[Software, ...] = ()
     companies: tuple[Company, ...] = ()  # competitors whose prices and jobs are compared
     claim: bool = False  # the text is a claim that has to be traced, not a question
+    brands: tuple[Brand, ...] = ()  # your domains, to look for others that resemble them
     after: dt.datetime | None = None  # a repeated check looks back only to the one before it
 
     @property
@@ -178,6 +180,7 @@ class Report:
     threats: Threats = field(default_factory=Threats)
     rivals: list[Rival] = field(default_factory=list)
     trail: Trail | None = None
+    impersonation: list[Impersonation] = field(default_factory=list)
 
     @property
     def assessed(self) -> bool:
@@ -228,6 +231,7 @@ class Update:
     threats: Threats = field(default_factory=Threats)
     rivals: list[Rival] = field(default_factory=list)
     trail: Trail | None = None
+    impersonation: list[Impersonation] = field(default_factory=list)
 
     @property
     def assessed(self) -> bool:
@@ -238,6 +242,7 @@ class Update:
         """How many things changed. Zero means that nothing is written or sent."""
         records = len(self.threats.vulnerabilities) + sum(r.news_count for r in self.rivals)
         records += self.trail.news_count if self.trail else 0
+        records += sum(len(one.news) for one in self.impersonation)
         return len(self.changes) + records
 
     @property

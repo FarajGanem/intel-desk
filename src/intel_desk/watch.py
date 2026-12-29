@@ -18,6 +18,7 @@ from . import alerts
 from .analyst import MAX_CHARS, ScopeError
 from .competitors import Company
 from .labels import LABELS
+from .lookalikes import Brand
 from .models import Finding, Item, Picture, Plan, Report, Task, Update
 from .pipeline import Desk, Memory, RunError, State, new_folder
 from .rumours import remember
@@ -75,7 +76,10 @@ class Watch:
         companies = tuple(
             Company(c["name"], c["site"], tuple(c["pages"])) for c in raw.get("companies", [])
         )
-        more = {"software": software, "companies": companies}
+        brands = tuple(
+            Brand(b["name"], b["domain"], tuple(b["own"])) for b in raw.get("brands", [])
+        )
+        more = {"software": software, "companies": companies, "brands": brands}
         task = Task(**(raw | {key: tuple(raw[key]) for key in lists} | more))
         picture = data["picture"]
         if picture:
@@ -328,6 +332,7 @@ class Watches:
         watch.memory.add(report.collected, report.items, report.plan, watch.task.urls)
         watch.memory.add_vulnerabilities(report.threats.vulnerabilities)
         watch.memory.add_rivals(report.rivals)
+        watch.memory.add_lookalikes(report.impersonation)
         watch.memory.trail = remember(report.trail) if report.trail else {}
         entry |= {"items": len(report.items), "changes": len(report.findings)}
         t = LABELS[watch.task.language]

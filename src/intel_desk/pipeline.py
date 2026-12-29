@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from . import competitors, rumours
+from . import competitors, lookalikes, rumours
 from .analyst import Analyst, OfflineAnalyst, ScopeError
 from .collect import telegram_account, telegram_public, web
 from .config import Source, Sources
@@ -43,6 +43,13 @@ class Memory:
     companies: dict[str, dict] = field(default_factory=dict)  # prices, jobs, launches by site
 
     trail: dict = field(default_factory=dict)  # what is known about a claim
+
+    lookalikes: dict[str, dict] = field(default_factory=dict)  # level by name, for each domain
+
+    def add_lookalikes(self, found: list[lookalikes.Impersonation]) -> None:
+        for one in found:
+            known = self.lookalikes.get(one.brand.domain, {})
+            self.lookalikes[one.brand.domain] = lookalikes.remember(one, known)
 
     def add_rivals(self, found: list[competitors.Rival]) -> None:
         for rival in found:
@@ -189,7 +196,8 @@ class Desk:
         limits: list[str] = []
         found = self._vulnerabilities(task, limits, state)
         rivals = self._rivals(task, limits, state)
-        raw = as_items(found) + competitors.as_items(rivals)
+        fakes = self._lookalikes(task, limits, state)
+        raw = as_items(found) + competitors.as_items(rivals) + lookalikes.as_items(fakes)
         raw += self._collect(task, plan, limits, state)
         items = select(raw, task, plan.keywords, needed=plan.needed)
         state.step(f"Collected {len(raw)} items, kept {len(items)} that fit the task")
@@ -203,6 +211,7 @@ class Desk:
             self.analyst.assess(report)
         report.threats.vulnerabilities = found
         report.rivals = rivals
+        report.impersonation = fakes
         if plan.cyber:
             state.step("Listing techniques and technical traces")
             # Of all the texts that were collected, only those behind a finding are on the subject.
@@ -227,9 +236,12 @@ class Desk:
         found = self._vulnerabilities(task, limits, state)
         news = changes(found, memory.vulnerabilities)
         rivals = self._rivals(task, limits, state, memory.companies)
+        fakes = self._lookalikes(task, limits, state, memory.lookalikes)
         raw = as_items(news) + competitors.as_items(rivals, update=True)
+        raw += lookalikes.as_items(fakes, update=True)
         raw += self._collect(task, plan, limits, state)
-        if not raw and not found and not any(r.price_page or r.board for r in rivals):
+        looked = any(r.price_page or r.board for r in rivals) or any(f.complete for f in fakes)
+        if not raw and not found and not looked:
             raise RunError("no source could be read: " + "; ".join(limits[:3]))
         known = list(picture.items.values())
         first = picture.last_item + 1
@@ -245,12 +257,14 @@ class Desk:
             self.analyst.compare(update, picture)
         update.threats.vulnerabilities = news
         update.rivals = [rival for rival in rivals if rival.news_count]
+        update.impersonation = [one for one in fakes if one.news]
         if plan.cyber and update.changes:
             state.step("Listing techniques and technical traces")
             self.analyst.link(update, [c.finding for c in update.changes if c.kind != "passage"])
         memory.add(raw, items, plan, task.urls)
         memory.add_vulnerabilities(found)
         memory.add_rivals(rivals)
+        memory.add_lookalikes(fakes)
         if update.trail:
             memory.trail = rumours.remember(update.trail)
         update.cost = self.analyst.cost
@@ -331,6 +345,14 @@ class Desk:
             self.fetcher, task.since, limits, state.step, self.analyst.prices
         )
         return lookup.find(list(task.companies), known)
+
+    def _lookalikes(
+        self, task: Task, limits: list[str], state: State, known: dict | None = None
+    ) -> list[lookalikes.Impersonation]:
+        if not task.brands:
+            return []
+        lookup = lookalikes.Lookup(self.fetcher, task.since, limits, state.step)
+        return lookup.find(list(task.brands), known)
 
     def _collect(self, task: Task, plan: Plan, limits: list[str], state: State) -> list[Item]:
         items: list[Item] = []

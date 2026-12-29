@@ -16,6 +16,7 @@ from jinja2 import Environment, FileSystemLoader
 from .competitors import Rival
 from .grading import LIKELIHOOD
 from .labels import LABELS
+from .lookalikes import Impersonation
 from .models import Report, Update
 from .rumours import Trail
 from .threats import attack, defang, navigator, stix
@@ -33,6 +34,10 @@ PRICE_COLUMNS = (
 SPREAD_COLUMNS = (
     "when source title url stance official basis parent via named archived reliability difference "
     "quote"
+)
+LOOKALIKE_COLUMNS = (
+    "level domain shown target how registered registrar abuse mail site parked unread named login "
+    "leads_home news before checked"
 )
 JOB_COLUMNS = "company title department location opened news url"
 TEMPLATES = Path(__file__).parent / "templates"
@@ -146,6 +151,8 @@ def save(report: Report | Update, folder: Path) -> list[Path]:
     made = [html, markdown, table, evidence]
     if report.trail and report.trail.appearances:
         made.append(_save_trail(report.trail, folder / "spread.csv"))
+    if any(one.found for one in report.impersonation):
+        made.append(_save_lookalikes(report.impersonation, folder / "lookalikes.csv"))
     if report.rivals:
         made += _save_rivals(report.rivals, folder)
     if report.threats.vulnerabilities:
@@ -196,6 +203,15 @@ def _save_rivals(rivals: list[Rival], folder: Path) -> list[Path]:
                 writer.writerow(columns.split())
                 writer.writerows([_cell(value) for value in row] for row in rows)
     return made
+
+
+def _save_lookalikes(results: list[Impersonation], path: Path) -> Path:
+    with path.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(LOOKALIKE_COLUMNS.split())
+        for one in (one for result in results for one in result.found):
+            writer.writerow(_cell(getattr(one, name)) for name in LOOKALIKE_COLUMNS.split())
+    return path
 
 
 def _save_trail(trail: Trail, path: Path) -> Path:

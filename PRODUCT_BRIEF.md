@@ -1,6 +1,6 @@
 # Intel Desk: product brief
 
-An intelligence collection bot. It turns a question into a report in which every claim can be checked, and then follows the subject and reports what changed. It also checks a list of software against current attacks, compares competitors and traces claims to their source.
+An intelligence collection bot. It turns a question into a report in which every claim can be checked, and then follows the subject and reports what changed. It also checks a list of software against current attacks, finds domains that imitate a brand, compares competitors and traces claims to their source.
 
 - **Stage:** Working prototype. Seven full reports and several updates were made from real sources. No analyst has judged them yet.
 - **Basis of this brief:** The code, the tests and public sources. No users were interviewed, so statements about users are assumptions.
@@ -21,7 +21,7 @@ Collecting open sources is slow, and most of the time goes to opening, copying a
 
 ## Scope
 
-**Included:** news feeds, web search, single pages, public Telegram channels, groups the user already belongs to, repeated checks with alerts on Telegram, vulnerabilities in a list of software, prices, jobs and announcements of competitors, tracing a claim to its source, reports in English and Hebrew.
+**Included:** news feeds, web search, single pages, public Telegram channels, groups the user already belongs to, repeated checks with alerts on Telegram, vulnerabilities in a list of software, domains that imitate a brand, prices, jobs and announcements of competitors, tracing a claim to its source, reports in English and Hebrew.
 
 **Left out on purpose:**
 
@@ -43,6 +43,7 @@ Collecting open sources is slow, and most of the time goes to opening, copying a
 | Silence has to mean that nothing changed | A monitor that fails quietly is worse than none | One message after three failed checks |
 | Time to fix comes from CISA's public table, not from the model | A deadline has to be explainable, and the same input has to give the same answer | It knows nothing about what a system is worth to its owner |
 | Versions are not sent to the model | A list of outdated software is useful to an attacker | Claude cannot say whether a described attack fits the version |
+| A similar domain gets a level by rule, and is never called malicious | A wrong accusation can harm an honest business | The person has to look at the page before acting |
 | A price needs a quote from the pricing page | A wrong price leads to a wrong decision, and models misread tables | Prices behind sliders or a sign-in are missing |
 | Few jobs are not news | Openings come and go every day, and an alert has to mean something | The first hire in an existing team goes unnoticed |
 | A claim is never called true | The program sees who says what, not what happened | People who want a verdict get a status and have to decide themselves |

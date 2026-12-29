@@ -1,0 +1,16 @@
+{# Domains that resemble yours. In an update, only what is new or worse. #}
+{% macro lookalikes() %}
+{% for g in r.impersonation %}
+{% if loop.first %}<h2>{{ t.lookalikes }}</h2>{% endif %}
+{% set shown = g.news if is_update else g.found %}
+{% if not is_update %}<p>{{ t.lookalikes_line.format(names=g.names, domain=g.brand.domain, found=g.found|length) if g.found else t.lookalikes_none if g.complete else "" }}</p>{% endif %}
+{% if shown %}
+<table><tr><th>{{ t.lookalike_level }}</th><th>{{ t.lookalike }}</th><th>{{ t.registered }}</th><th>{{ t.lookalike_seen }}</th></tr>
+{% for d in shown[:rows] %}<tr><td>{% if d.level in ("urgent", "high") %}<span class="major">{{ t.lookalike_levels[d.level] }}</span>{% else %}{{ t.lookalike_levels[d.level] }}{% endif %}{% if d.news %}<br><span class="small">{% if d.before %}{{ t.level_before.format(level=t.lookalike_levels[d.before]) }}{% else %}{{ t.lookalike_news[d.news] }}{% endif %}</span>{% endif %}</td><td><bdi dir="ltr"><b>{{ defang(d.domain) }}</b></bdi>{% if d.shown %}<br><span class="small">{{ t.reads_as }} <bdi dir="ltr">{{ defang(d.shown) }}</bdi></span>{% endif %}<br><span class="small">{{ t.lookalike_hows[d.how] }}</span></td><td><bdi dir="ltr">{{ d.registered or t.unknown_date }}</bdi>{% if d.registrar %}<br><span class="small"><bdi>{{ d.registrar }}</bdi></span>{% endif %}</td><td>{% for s in d.signs %}{{ t.lookalike_signs[s] }}{{ ", " if not loop.last }}{% else %}–{% endfor %}{% if d.abuse and d.level in ("urgent", "high") %}<br><span class="small">{{ t.abuse }} <bdi dir="ltr">{{ d.abuse }}</bdi></span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% if shown|length > rows %}<p class="small">{{ t.lookalikes_more.format(n=shown|length - rows) }}</p>{% endif %}
+{% endif %}
+{% if loop.last %}<p class="small">{{ t.lookalikes_note }}</p>{% endif %}
+{% endfor %}
+{% endmacro %}

@@ -6,6 +6,7 @@ addresses are opened, robots.txt is respected, and each site gets one request at
 
 from __future__ import annotations
 
+import copy
 import ipaddress
 import re
 import socket
@@ -75,8 +76,15 @@ class Fetcher:
         self.pause = pause
         self.check = check
         self.sleep = sleep
+        self.timeout: float | None = None  # seconds, when shorter than the client's own
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
+
+    def hasty(self, seconds: float) -> Fetcher:
+        """The same downloads, but giving up sooner. For many sites that may not answer."""
+        other = copy.copy(self)
+        other.timeout = seconds
+        return other
 
     def json(self, url: str, body: dict | None = None, *, pause: float = 1.0, shape: type = dict):
         """Ask a public database. These are made for programs, so robots.txt does not apply."""
@@ -130,7 +138,10 @@ class Fetcher:
             self.sleep(wait)
         try:
             method = "POST" if body is not None else "GET"
-            with self.client.stream(method, url, json=body, follow_redirects=False) as response:
+            more = {"timeout": self.timeout} if self.timeout else {}
+            with self.client.stream(
+                method, url, json=body, follow_redirects=False, **more
+            ) as response:
                 content = b""
                 for chunk in response.iter_bytes():
                     content += chunk

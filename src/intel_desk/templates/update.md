@@ -18,6 +18,7 @@
 {% endif %}
 {% include "trail.md" %}
 {% include "rivals.md" %}
+{% include "lookalikes.md" %}
 {% include "threats.md" %}
 {% if r.changes %}
 ## {{ t.changes if r.assessed else t.new_passages }}

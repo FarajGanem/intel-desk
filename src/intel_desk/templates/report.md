@@ -25,6 +25,7 @@
 {% endif %}
 {% include "trail.md" %}
 {% include "rivals.md" %}
+{% include "lookalikes.md" %}
 {% include "threats.md" %}
 ## {{ t.findings if r.assessed else t.passages }}
 

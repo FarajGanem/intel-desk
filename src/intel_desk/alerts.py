@@ -10,6 +10,7 @@ import httpx
 
 from .labels import LABELS
 from .models import Change, Update
+from .threats import defang
 from .vulnerabilities import Vulnerability
 
 MAX_MESSAGE = 4000  # Telegram allows 4096 characters
@@ -85,6 +86,7 @@ def count(update: Update) -> int:
         + len(urgent(update))
         + (update.trail.news_count if update.trail else 0)
         + sum(rival.news_count for rival in update.rivals)
+        + sum(len(one.news) for one in update.impersonation)
     )
 
 
@@ -141,6 +143,20 @@ def _rival_lines(update: Update, t: dict) -> list[str]:
     return prices + others
 
 
+def _lookalike_lines(update: Update, t: dict) -> list[str]:
+    """Disarmed, because Telegram turns every domain into a link."""
+    lines = []
+    for one in (one for result in update.impersonation for one in result.news):
+        mark = "🔴 " if one.level in {"urgent", "high"} else ""
+        text = f"{mark}<b>{t['lookalike_news'][one.news]}</b>\n{safe(defang(one.domain), 200)}"
+        text += f" ({safe(defang(one.shown), 200)})" if one.shown else ""
+        text += f". {t['lookalike_level']}: {t['lookalike_levels'][one.level]}"
+        if one.signs:
+            text += ". " + ", ".join(t["lookalike_signs"][sign] for sign in one.signs)
+        lines.append(text)
+    return lines
+
+
 def message(title: str, update: Update) -> str:
     """The changes that matter, most important first, with a link to each source."""
     t = LABELS[update.task.language]
@@ -156,7 +172,8 @@ def message(title: str, update: Update) -> str:
         if one.fixed:
             text += f". {t['fixed']}: {safe(one.fixed, 40)}"
         shown += 1
-    records = [*_trail_lines(update, t)[:MAX_CHANGES], *_rival_lines(update, t)[:MAX_CHANGES]]
+    kinds = (_trail_lines, _lookalike_lines, _rival_lines)
+    records = [line for lines in kinds for line in lines(update, t)[:MAX_CHANGES]]
     for line in records:
         if len(text) + len(line) > MAX_MESSAGE - 100:
             break

@@ -31,7 +31,23 @@ FEW_JOBS = 3  # fewer than this open or close all the time
 SIGNS = {"USD": "$", "EUR": "€", "GBP": "£", "ILS": "₪", "JPY": "¥", "INR": "₹", "BRL": "R$"}
 ARCHIVE = "https://web.archive.org"
 BLOCKS = frozenset(
-    ("p", "div", "section", "article", "li", "ul", "ol", "dl", "dt", "dd", "table", "tr", "td")
+    (
+        "title",
+        "body",
+        "p",
+        "div",
+        "section",
+        "article",
+        "li",
+        "ul",
+        "ol",
+        "dl",
+        "dt",
+        "dd",
+        "table",
+        "tr",
+        "td",
+    )
     + ("th", "h1", "h2", "h3", "h4", "h5", "h6", "br", "hr", "header", "footer", "main", "nav")
     + ("aside", "button", "label", "option", "form")
 )

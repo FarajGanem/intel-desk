@@ -1,6 +1,6 @@
 # Intel Desk
 
-An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, it can check your software for vulnerabilities that attackers use now, it can compare your competitors, and it can trace a claim back to its source.
+An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, it can check your software for vulnerabilities that attackers use now, it can find domains that imitate yours, it can compare your competitors, and it can trace a claim back to its source.
 
 [![Tests](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml)
 
@@ -64,6 +64,20 @@ List what you run, and the report starts with what to fix first. It combines off
 - **Ready for other tools.** STIX 2.1 for threat intelligence platforms, a layer for ATT&CK Navigator and a table for Excel. The STIX file never says which versions you run.
 - **Can be followed.** A repeated check sends an alert when a new vulnerability appears, or when a known one starts to be exploited.
 
+## Find domains that imitate yours
+
+Give it your domain. It looks for names that a person could mistake for yours, and shows which of them exist and which could be used for phishing.
+
+![The part of a report that lists similar domains by level, with registration date and what was seen](examples/lookalikes-report.png)
+
+*An example with a made-up bank and made-up domains, so that no real business is shown next to a warning.*
+
+- **Six ways to deceive.** Letters that look alike, also from other alphabets, added words such as "login", other endings, typing mistakes, single changed bits, and names from certificate logs that contain yours.
+- **Fixed rules set the level.** A new domain that can receive mail ranks above an old one. A page that names your brand and asks for a password comes first.
+- **Nothing is called harmless without a look.** If a page could not be opened, the report says so.
+- **Can be followed.** An alert is sent when a new similar domain appears, or when a known one becomes more dangerous.
+- **Care with addresses and people.** Similar domains are written as `example[.]com` and never linked. Names of people who registered a domain are not collected.
+
 ## Compare competitors
 
 List the companies. The report shows their prices, open jobs and announcements side by side, followed by an assessment of where each one is heading.
@@ -120,6 +134,11 @@ intel-desk report --software software.txt
 ```
 
 ```bash
+echo "Example, example.com" > domains.txt
+intel-desk report --lookalikes domains.txt
+```
+
+```bash
 echo "PostHog, posthog.com, jobs.ashbyhq.com/posthog" > competitors.txt
 intel-desk report --competitors competitors.txt
 ```
@@ -142,6 +161,7 @@ Tried on real sources with Claude Opus 5.6 through OpenRouter from 27 to 29 Dece
 | The STIX file of that report | Passed the [OASIS validator](https://github.com/oasis-open/cti-stix-validator) |
 | Comparing three real companies | 11 prices, 97 open jobs and 9 announcements. 12 findings. $0.72 |
 | Noticing a price change on a real pricing page, compared with a copy in which one price was altered by hand | Found, with the right old and new price |
+| Domains that resemble posthog.com, without a model | 260 names looked up in about two minutes, 41 exist, and one of them was new enough to check today. Five names were checked again with separate DNS queries |
 | Tracing a real claim | 10 of 40 texts took it up, 4 of them stated it. No publisher had its own source, and the status was "disputed". $0.74 |
 | Second check | In every report it marked between one and five findings as only partly supported |
 | Two tasks about private people | Both declined before anything was collected |
@@ -162,7 +182,7 @@ The first trial of the updates showed a weakness: the headline of a change came 
 
 The first reports also exposed mistakes in the grading rules. Nearly everything was rated "low" because no source had a rating, and one finding was rated "high" although each source covered a different incident. Both rules were changed, and the example above was made afterwards.
 
-**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram. The same is true of older copies from the Internet Archive, which the test machine could not reach, so no example shows a price history.
+**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram. The same is true of older copies from the Internet Archive, which the test machine could not reach, so no example shows a price history. For similar domains, the test machine could reach the DNS, the registry of .com and .net and the certificate logs, but not the pages of these domains or other registries. Reading those was tested against a stand-in. The certificate logs were often busy, and gave only part of the names.
 
 ```bash
 pip install -e ".[dev]"
@@ -183,6 +203,7 @@ pytest
 | `src/intel_desk/vulnerabilities.py` | Looks up vulnerabilities and sets the time to fix |
 | `src/intel_desk/threats.py` | Attack techniques, technical traces, STIX and ATT&CK Navigator files |
 | `src/intel_desk/competitors.py` | Prices, jobs and announcements of companies, and what changed |
+| `src/intel_desk/lookalikes.py` | Domains that resemble yours, and how dangerous they look |
 | `src/intel_desk/rumours.py` | The trail of a claim: connections, status and what is new |
 | `src/intel_desk/watch.py` | Repeated checks, schedule, budget and what is known so far |
 | `src/intel_desk/alerts.py` | Messages through your Telegram bot |
