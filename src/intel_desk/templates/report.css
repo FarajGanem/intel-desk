@@ -26,7 +26,7 @@ th { text-align: start; color: #59635d; font-weight: 600; } th, td { padding: 7p
 [dir=rtl] th, [dir=rtl] td { padding: 7px 0 7px 8px; }
 td { overflow-wrap: anywhere; } td:first-child { white-space: nowrap; } tr { break-inside: avoid; }
 tr:target { background: #fbf3dc; }
-@media (max-width: 640px) { article { margin: 0; padding: 24px 18px; border: 0; } }
+@media (max-width: 640px) { article { margin: 0; padding: 24px 18px; border: 0; } table { display: block; overflow-x: auto; } td:first-child { white-space: normal; } }
 @page { margin: 18mm 16mm; }
 @media print { body { background: #fff; font-size: 11pt; } article { margin: 0; padding: 0; border: 0; max-width: none; } a { color: inherit; } }
 .before { color: #59635d; } .major { color: #97370f; font-weight: 600; }

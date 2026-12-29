@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A report written by Intel Desk, an intelligence collection bot.">
+<title>Software Supply Chain Attacks and Malicious Packages: Incidents and Attribution</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f4f2; color: #1d2420; font: 16px/1.55 system-ui, "Segoe UI", Arial, sans-serif; }
+article { max-width: 860px; margin: 28px auto; background: #fff; padding: 48px 56px; border: 1px solid #d9ddd8; }
+h1 { font-size: 30px; line-height: 1.2; margin: 4px 0 20px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #1f4d3f; break-after: avoid; }
+h3 { font-size: 16px; margin: 24px 0 8px; break-after: avoid; }
+a { color: #1b5e4b; }
+.type { color: #1b5e4b; font-weight: 600; margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; font-size: 15px; }
+dt { color: #59635d; } dd { margin: 0; overflow-wrap: anywhere; }
+.draft { margin: 20px 0 0; padding: 10px 14px; background: #fbf3dc; font-size: 15px; }
+.points { padding: 0; margin: 0; list-style: none; }
+.points li { padding: 10px 0; border-bottom: 1px solid #e6e9e5; font-size: 17px; }
+.finding { padding: 14px 0 16px; border-bottom: 1px solid #e6e9e5; }
+.statement { margin: 0 0 6px; font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 14px; color: #47514b; }
+.marks b { color: #1d2420; }
+.high::before, .moderate::before, .low::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; border: 2px solid #1f4d3f; }
+.high::before { background: #1f4d3f; } .moderate::before { background: linear-gradient(0deg, #1f4d3f 50%, #fff 50%); }
+.finding p { margin: 6px 0; }
+blockquote { margin: 8px 0; padding: 2px 0; padding-inline-start: 14px; border-inline-start: 2px solid #b9c3bc; font-size: 15px; color: #333c37; overflow-wrap: anywhere; break-inside: avoid; }
+.against blockquote { border-color: #a8481f; }
+.small { font-size: 14px; color: #59635d; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: start; color: #59635d; font-weight: 600; } th, td { padding: 7px 8px 7px 0; vertical-align: top; border-bottom: 1px solid #e6e9e5; }
+[dir=rtl] th, [dir=rtl] td { padding: 7px 0 7px 8px; }
+td { overflow-wrap: anywhere; } td:first-child { white-space: nowrap; } tr { break-inside: avoid; }
+tr:target { background: #fbf3dc; }
+@media (max-width: 640px) { article { margin: 0; padding: 24px 18px; border: 0; } table { display: block; overflow-x: auto; } td:first-child { white-space: normal; } }
+@page { margin: 18mm 16mm; }
+@media print { body { background: #fff; font-size: 11pt; } article { margin: 0; padding: 0; border: 0; max-width: none; } a { color: inherit; } }
+.before { color: #59635d; } .major { color: #97370f; font-weight: 600; }.demo { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 24px; background: #12352b; }
+.demo a { color: #fff; } @media print { .demo { display: none; } }
+</style>
+</head>
+<body>
+<nav class="demo" lang="en" dir="ltr"><a href="../index.html#reports">All example reports</a><a href="https://github.com/FarajGanem/intel-desk">Intel Desk on GitHub</a></nav>
+<article>
+<p class="type">Intelligence update</p>
+<h1 dir="auto">Software Supply Chain Attacks and Malicious Packages: Incidents and Attribution</h1>
+<dl>
+  <dt>Task</dt><dd dir="auto">Which software supply chain attacks and malicious packages were reported, and who is behind them?</dd>
+  <dt>Changes since</dt><dd><bdi dir="ltr">2026-12-24 20:41 UTC</bdi></dd>
+  <dt>Written</dt><dd><bdi dir="ltr">2026-12-28 20:44 UTC</bdi></dd>
+  <dt>Based on</dt><dd>40 new items, out of 172 collected</dd>
+  <dt>Analysis</dt><dd><bdi dir="ltr">anthropic/claude-opus-5.6</bdi></dd>
+</dl>
+<p class="draft">Written with AI. A person must review it before anyone relies on it.</p>
+<h2>What changed</h2>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="notable">notable</span></p>
+  <p class="statement">StepSecurity says that on 24 December 2026 two Adoptium bot accounts pushed 61 commits to 11 Adoptium repositories, and that the exposed marketplace signing key was used to re-sign a modified Temurin 17 Linux x64 marketplace listing.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>What is different: <bdi>This is an additional CI compromise not covered by the known findings, and here a stolen signing key was actually used.</bdi></p><p>The report describes public logs and forged marketplace signatures as proof that the key was obtained. It comes from one security firm.</p><blockquote><bdi>“On 24 December 2026, two Adoptium bot accounts (GitHub accounts used by automation), `eclipse-temurin-bot` and `adoptium-bot`, pushed 61 commits, including reverts, to 11 Adoptium repositories between 12:49 and 16:03 UTC.”</bdi> <a href="#s45" dir="ltr">[45]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“The marketplace signing key was then used to re-sign a modified Temurin 17 Linux x64 marketplace listing whose download link pointed at an outside host.”</bdi> <a href="#s45" dir="ltr">[45]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“Two Bot Accounts Exposed Release Secrets, Reached Azure, and Re-Signed a Temurin Marketplace Listing - StepSecurity”</bdi> <a href="#s45" dir="ltr">[45]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="notable">notable</span></p>
+  <p class="statement">Backdoored AdalFlow versions 1.1.5 to 1.1.13 were published to PyPI on December 24, 2026 and run a credential stealer on import; version 1.1.4 is the last clean release.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">B1</b></span></p>
+
+<p>What is different: <bdi>This is a further PyPI package compromise that no known finding covers.</bdi></p><p>StepSecurity analysed the malicious releases and The Hacker News reports the same date and versions. How the attacker obtained publishing access is not known.</p><blockquote><bdi>“The incident, which took place on December 24, 2026, involved backdoored versions 1.1.5 to 1.1.13 that run a credential stealer targeting artificial intelligence (AI) API keys, cloud credentials, SSH keys”</bdi> <a href="#s35" dir="ltr">[35]</a> <bdi class="small">thehackernews.com</bdi></blockquote><blockquote><bdi>“AdalFlow Compromised on PyPI: Versions 1.1.5 to 1.1.13 Ship a Credential Stealer That Runs on Import”</bdi> <a href="#s44" dir="ltr">[44]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“| `adalflow` (PyPI) | `1.1.4` | Clean. Last release that matches the repository. |”</bdi> <a href="#s44" dir="ltr">[44]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>Disputed</span><span class="notable">notable</span></p>
+  <p class="statement">HashiCorp says that it found no evidence that its Signore1 release-signing key was compromised or exfiltrated, and no evidence that published releases were compromised.</p>
+<p class="before">This disputes the earlier finding: <bdi>Attackers abused trusted GitHub bots across 12 repositories in a supply chain attack on HashiCorp, exposing CI secrets and software signing credentials.</bdi></p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">C4</b></span></p>
+
+<blockquote><bdi>“it found no evidence that its Signore1 release-signing key was compromised or exfiltrated, no unauthorized successful release signing between 4 and 8 December”</bdi> <a href="#s47" dir="ltr">[47]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“has found no evidence that published community or enterprise releases were compromised, and has restricted new releases while it investigates”</bdi> <a href="#s47" dir="ltr">[47]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“HashiCorp has confirmed the incident in HCSEC-2026-64, published on 7 December at 18:51 UTC”</bdi> <a href="#s47" dir="ltr">[47]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><details><summary>Earlier evidence</summary><blockquote><bdi>“HashiCorp urges users to pause automated Terraform and Vault upgrades after a supply chain attack.”</bdi> <a href="#s1" dir="ltr">[1]</a> <bdi class="small">The Hacker News (Telegram)</bdi></blockquote><blockquote><bdi>“Attackers abused trusted GitHub bots across 12 repositories, exposing CI secrets and software signing credentials.”</bdi> <a href="#s1" dir="ltr">[1]</a> <bdi class="small">The Hacker News (Telegram)</bdi></blockquote></details></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="notable">notable</span></p>
+  <p class="statement">StepSecurity says that on 26 December 2026 a maintainer account was used to open pull requests in six Open Mercato repositories, and that 32 stored CI secrets, including npm and signing keys, were exposed.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>What is different: <bdi>This is a new CI secret theft that no known finding covers.</bdi></p><p>The firm confirmed printed secrets in public job logs. The exposed npm tokens and signing material could enable later malicious releases, but none is reported.</p><blockquote><bdi>“On 26 December 2026, a maintainer account with write access to the Open Mercato GitHub organization was used to open pull requests in six repositories between 15:24 and 19:45 UTC.”</bdi> <a href="#s48" dir="ltr">[48]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“A Compromised Maintainer Account Targeted Six Repositories and Exposed 32 Stored CI Secrets, Including npm and Signing Keys - StepSecurity”</bdi> <a href="#s48" dir="ltr">[48]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="notable">notable</span></p>
+  <p class="statement">SafeDep disclosed CryRaster, an npm campaign that splits delivery of the CryBound RAT across raster-svg, raster-decode and raster-run; the first two were published on December 18, 2026 and removed on December 22.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">C3</b></span></p>
+
+<p>What is different: <bdi>This is a new npm malware campaign that no known finding covers.</bdi></p><p>Two publishers relay the SafeDep research. The launcher was never publicly released, and no victims are reported.</p><blockquote><bdi>“SafeDep disclosed CryRaster, a split-package npm malware campaign delivering the CryBound RAT”</bdi> <a href="#s28" dir="ltr">[28]</a> <bdi class="small">pwn.watch</bdi></blockquote><blockquote><bdi>“were published on December 18, 2026 and removed from npm on December 22;”</bdi> <a href="#s28" dir="ltr">[28]</a> <bdi class="small">pwn.watch</bdi></blockquote><blockquote><bdi>“The malware kit, according to SafeDep, is split across the three packages so that no single package detonates the attack.”</bdi> <a href="#s34" dir="ltr">[34]</a> <bdi class="small">thehackernews.com</bdi></blockquote><blockquote><bdi>“&#34;No public package runs anything. raster-svg reads a file,&#34; SafeDep said. &#34;raster-decode decrypts a buffer and checks that it is a Windows program.”</bdi> <a href="#s34" dir="ltr">[34]</a> <bdi class="small">thehackernews.com</bdi></blockquote><blockquote><bdi>“In the final stage, &#34;raster-run&#34; serves as a launcher for the installer.”</bdi> <a href="#s34" dir="ltr">[34]</a> <bdi class="small">thehackernews.com</bdi></blockquote><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>Developed further</span><span class="minor">minor</span></p>
+  <p class="statement">Redis says that the attacker entered through a service used to manage software test results and took 8.4 MB of backup data from 26 databases; Redis replaced the packages.redis.io signing key on 16 December.</p>
+<p class="before">Before: <bdi>Redis confirms that a GitHub supply chain attack exposed customer data, with 8.4 MB of backup data stolen from 26 customer databases using a compromised access key.</bdi></p>    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>What is different: <bdi>The entry point and the replacement of the package signing key are added to the known data theft, whose size is unchanged.</bdi></p><p>Users of the package repository need to replace the old key. Redis calls the change a precaution, but its install pages say the old key was compromised.</p><blockquote><bdi>“On 13 December, the attacker got into a service Redis uses to manage software test results and used a compromised access key to read stored credentials.”</bdi> <a href="#s49" dir="ltr">[49]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“The attacker also retrieved 8.4 MB of backup data from 26 entry-level databases, and Redis has contacted their owners.”</bdi> <a href="#s49" dir="ltr">[49]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><blockquote><bdi>“Redis replaced the packages.redis.io signing key on 16 December with separate APT and RPM keys, and re-signed both repositories.”</bdi> <a href="#s49" dir="ltr">[49]</a> <bdi class="small">stepsecurity.io</bdi></blockquote><p class="small">This happened on 2026-12-16, before the last check. It is new here only.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="minor">minor</span></p>
+  <p class="statement">An attacker used the pyxcp maintainer&#39;s GitHub account to publish releases 0.31.1 and 0.31.2 with a stealer to PyPI; both were removed on 9 Dec 2026, and version 0.31.0 is unaffected.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">B1</b></span></p>
+
+<p>What is different: <bdi>This is an additional PyPI compromise through a hijacked GitHub account that no known finding covers.</bdi></p><p>Two publishers describe the two malicious releases of 9 December. Socket found earlier waves of activity on the same account but did not attribute them all to one actor.</p><blockquote><bdi>“A malicious user gained access to the pyxcp maintainer&#39;s GitHub account and pushed to master, and the Trusted Publishing workflow turned that into releases 0.31.1 and 0.31.2, both carrying a stealer.”</bdi> <a href="#s19" dir="ltr">[19]</a> <bdi class="small">hol.org</bdi></blockquote><blockquote><bdi>“Both versions were removed from PyPI on 9 Dec 2026. Version 0.31.0 is unaffected.”</bdi> <a href="#s19" dir="ltr">[19]</a> <bdi class="small">hol.org</bdi></blockquote><blockquote><bdi>“Socket&#39;s Threat Research Team analyzed two malicious releases of the PyPI package `pyxcp`, published on December 9, 2026.”</bdi> <a href="#s33" dir="ltr">[33]</a> <bdi class="small">socket.dev</bdi></blockquote><p class="small">This happened on 2026-12-09, before the last check. It is new here only.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="minor">minor</span></p>
+  <p class="statement">QiAnXin attributes Operation GOLDPAN to Lazarus and says that it holds data on more than 2,300 victims across 94 countries and regions; developers were lured into running trojanized React projects.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>What is different: <bdi>This adds a named actor and a victim count for a campaign against developers that no known finding covers.</bdi></p><p>The attribution comes from one vendor and is relayed by a secondary site. Other vendors track the related Contagious Interview cluster separately from Lazarus.</p><blockquote><bdi>“QiAnXin’s RedDrip Team attributes Operation GOLDPAN to Lazarus, which it equates with the activity tracked as DeceptiveDevelopment and Contagious Interview; some other vendors track that cluster separately from Lazarus.”</bdi> <a href="#s39" dir="ltr">[39]</a> <bdi class="small">threatroundup.com</bdi></blockquote><blockquote><bdi>“QiAnXin holds data on more than 2,300 victims across 94 countries and regions and says serial numbers in two channels have passed 10,000.”</bdi> <a href="#s39" dir="ltr">[39]</a> <bdi class="small">threatroundup.com</bdi></blockquote><blockquote><bdi>“had them run trojanized React projects, mostly named AICryptoTrader, hosted on single-use GitHub accounts”</bdi> <a href="#s39" dir="ltr">[39]</a> <bdi class="small">threatroundup.com</bdi></blockquote><p class="small">The sources give no date, so this may be older than it looks.</p></section>
+<section class="finding">
+  <p class="marks"><span>Developed further</span><span class="minor">minor</span></p>
+  <p class="statement">The DEUTZ SerDia updater attack is reported to have hit over 1,000 devices; no threat actor is named, and the tooling is described as consistent with an ARTEX-derived framework.</p>
+<p class="before">Before: <bdi>A weekly news roundup lists a DEUTZ update compromise and an IkonRAT supply chain attack.</bdi></p>    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>What is different: <bdi>The known finding only listed the DEUTZ compromise, and the new reports add its scale and the state of attribution.</bdi></p><p>Several secondary reports agree that no actor is identified and that the tooling link is an inference by Microsoft. The device count comes from one of them.</p><blockquote><bdi>“DEUTZ SerDia updater attack hit over 1,000 devices”</bdi> <a href="#s26" dir="ltr">[26]</a> <bdi class="small">news.lyntev.com</bdi></blockquote><blockquote><bdi>“Microsoft states these patterns alone do not prove an agentic framework directed the operation. No threat actor is named.”</bdi> <a href="#s23" dir="ltr">[23]</a> <bdi class="small">intel.threadlinqs.com</bdi></blockquote><blockquote><bdi>“No named actor; tooling consistent with an ARTEX-derived AOF”</bdi> <a href="#s43" dir="ltr">[43]</a> <bdi class="small">loginsoft.com</bdi></blockquote><p class="small">The sources give no date, so this may be older than it looks.</p><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding">
+  <p class="marks"><span>New</span><span class="minor">minor</span></p>
+  <p class="statement">piwheels says that malicious PyPI packages ran on four of its builders, that it deleted and rebuilt around 600 versions, and that anyone who installed one of the malicious packages&#39; wheels was not affected.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>What is different: <bdi>This is a new attack on package build infrastructure that no known finding covers.</bdi></p><p>The affected project gives a first-hand account. It cannot tell whether the attacker sent commands, but it reprovisioned all builders.</p><blockquote><bdi>“piwheels blog - Malicious PyPI packages targeting piwheels builders”</bdi> <a href="#s13" dir="ltr">[13]</a> <bdi class="small">blog.piwheels.org</bdi></blockquote><blockquote><bdi>“The payload ran on four builders between 14:38 and 17:07 UTC. We can&#39;t tell whether the attacker sent any commands, so we treated those builders as compromised.”</bdi> <a href="#s13" dir="ltr">[13]</a> <bdi class="small">blog.piwheels.org</bdi></blockquote><blockquote><bdi>“every build those builders made after their first malicious run (around 600 versions) was deleted and has been rebuilt”</bdi> <a href="#s13" dir="ltr">[13]</a> <bdi class="small">blog.piwheels.org</bdi></blockquote><blockquote><bdi>“the wheels themselves contained no malicious code, so anyone who installed one was not affected”</bdi> <a href="#s13" dir="ltr">[13]</a> <bdi class="small">blog.piwheels.org</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+
+<h2>What could not be read</h2>
+<ul><li><bdi>GDELT news search: the site could not be reached</bdi></li><li><bdi>37 pages not opened, the site could not be reached: pkgradar.com, threat.myanna.net, threatintel.leitwacht.eu, thehackernews.com, pwn.watch, intel.fencer.dev, stepsecurity.io, vigihq.com, research.jfrog.com, semgrep.dev, hol.org, blog.piwheels.org, windowsforum.com, intel.threadlinqs.com, loginsoft.com, cyberjames.substack.com, socket.dev, news.lyntev.com, dfirwire.com, radixical.com, threatroundup.com, lastweek.lazarus.day, cybersixt.com, dprk-research.kmsec.uk, radar.offseq.com, indagolabs.eu</bdi></li><li><bdi>1 page not opened, the site answered 403: github.com</bdi></li></ul><h2>Sources</h2>
+<table><tr><th>#</th><th>Source</th><th>Published</th><th>Rating</th></tr>
+<tr id="s13"><td>13</td><td><a href="https://blog.piwheels.org/2026/12/malicious-pypi-packages-targeting-piwheels-builders/" rel="noopener noreferrer nofollow"><bdi>piwheels blog - Malicious PyPI packages targeting piwheels builders</bdi></a><br><span class="small"><bdi>blog.piwheels.org</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s14"><td>14</td><td><a href="https://cyberjames.substack.com/p/the-deutz-serdia-supply-chain-attack" rel="noopener noreferrer nofollow"><bdi>The DEUTZ SerDia supply chain attack: an AI agent revised its malware</bdi></a><br><span class="small"><bdi>cyberjames.substack.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s15"><td>15</td><td><a href="https://cybersixt.com/actor/contagious-interview" rel="noopener noreferrer nofollow"><bdi>Contagious Interview — Threat Actor | CyberSIXT</bdi></a><br><span class="small"><bdi>cybersixt.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s16"><td>16</td><td><a href="https://dfirwire.com/articles/ai-framework-behind-deutz-serdia-update-compromise-says-microsoft" rel="noopener noreferrer nofollow"><bdi>AI Framework Behind DEUTZ SerDia Supply-Chain Compromise — DFIR Wire</bdi></a><br><span class="small"><bdi>dfirwire.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s17"><td>17</td><td><a href="https://dprk-research.kmsec.uk/" rel="noopener noreferrer nofollow"><bdi>feed | DPRK research</bdi></a><br><span class="small"><bdi>dprk-research.kmsec.uk</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s18"><td>18</td><td><a href="https://github.com/advisories/GHSA-p2gv-9m7v-8m8m" rel="noopener noreferrer nofollow"><bdi>Malicious code in mailreader (PyPI) · GHSA-p2gv-9m7v-8m8m · GitHub Advisory Database · GitHub</bdi></a><br><span class="small"><bdi>github.com</bdi> · extract only</span></td><td>no date</td><td>C</td></tr>
+<tr id="s19"><td>19</td><td><a href="https://hol.org/blog/pyxcp-pypi-compromise" rel="noopener noreferrer nofollow"><bdi>Hijacked pyxcp account shipped an import-time stealer to PyPI</bdi></a><br><span class="small"><bdi>hol.org</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s20"><td>20</td><td><a href="https://indagolabs.eu/polinrider-north-korean-fake-job-interview-malware-funded-by-an-entity-the-eu-sanctioned-for-aiding-russia/" rel="noopener noreferrer nofollow"><bdi>PolinRider: North Korean fake job interview malware funded by an entity the EU sanctioned for aiding Russia - Indago Labs</bdi></a><br><span class="small"><bdi>indagolabs.eu</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s21"><td>21</td><td><a href="https://intel.fencer.dev/malware/i/npm-malware-2026-12-17" rel="noopener noreferrer nofollow"><bdi>npm: Malicious packages published to npm on 2026-12-17 (65) · Fencer Intel</bdi></a><br><span class="small"><bdi>intel.fencer.dev</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s22"><td>22</td><td><a href="https://intel.fencer.dev/outages/p/npm/feed?format=atom" rel="noopener noreferrer nofollow"><bdi>https://intel.fencer.dev/outages/p/npm/feed?format=atom</bdi></a><br><span class="small"><bdi>intel.fencer.dev</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s23"><td>23</td><td><a href="https://intel.threadlinqs.com/threat/TL-2026-8313" rel="noopener noreferrer nofollow"><bdi>DEUTZ SerDia Update Supply Chain Attack: Detection &amp; IOCs</bdi></a><br><span class="small"><bdi>intel.threadlinqs.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s24"><td>24</td><td><a href="https://intel.threadlinqs.com/threat/TL-2026-8623" rel="noopener noreferrer nofollow"><bdi>Lazarus Group GoldPan Fake Interviews: Detection &amp; IOCs</bdi></a><br><span class="small"><bdi>intel.threadlinqs.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s25"><td>25</td><td><a href="https://lastweek.lazarus.day/last-week-in-dprk-cyber-2026-w51/" rel="noopener noreferrer nofollow"><bdi>LW51: GOLDPAN victim triage, CITA Lab recruitment, and blockchain loaders | lastweek.lazarus.day</bdi></a><br><span class="small"><bdi>lastweek.lazarus.day</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s26"><td>26</td><td><a href="https://news.lyntev.com/news/deutz-serdia-updater-attack" rel="noopener noreferrer nofollow"><bdi>DEUTZ SerDia updater attack hit over 1,000 devices | Lyntev News</bdi></a><br><span class="small"><bdi>news.lyntev.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s27"><td>27</td><td><a href="https://pkgradar.com/malware/npm/2026-12" rel="noopener noreferrer nofollow"><bdi>npm malware, December 2026: 365 advisories | PkgRadar</bdi></a><br><span class="small"><bdi>pkgradar.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s28"><td>28</td><td><a href="https://pwn.watch/c/supply-chain" rel="noopener noreferrer nofollow"><bdi>Supply chain · pwn.watch</bdi></a><br><span class="small"><bdi>pwn.watch</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s29"><td>29</td><td><a href="https://radar.offseq.com/threat/analysis-of-lazarus-fake-interview-campaign-and-victim-fund-triage-platform-96174f6b1cb5c91d" rel="noopener noreferrer nofollow"><bdi>Analysis of Lazarus Fake Interview Campaign and Victim Fund Triage… | Threat Radar</bdi></a><br><span class="small"><bdi>radar.offseq.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s30"><td>30</td><td><a href="https://research.jfrog.com/post/pymilvus-pypi-compromise/" rel="noopener noreferrer nofollow"><bdi>That&#39;s Awkward - Official Milvus SDK on PyPI Hijacked, delivers a Credential Stealer that doesn&#39;t actually work - JFrog Security Research</bdi></a><br><span class="small"><bdi>research.jfrog.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s31"><td>31</td><td><a href="https://semgrep.dev/blog/2026/on-the-first-day-of-christmas-attackers-gave-to-me-a-pymilvus-cred-stealer/" rel="noopener noreferrer nofollow"><bdi>On the first day of Christmas, attackers gave to me: a pymilvus cred stealer | Semgrep</bdi></a><br><span class="small"><bdi>semgrep.dev</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s32"><td>32</td><td><a href="https://socket.dev/blog/bex-compromise" rel="noopener noreferrer nofollow"><bdi>Bex Supply Chain Attack Exfiltrates Cloud and Kubernetes Credentials Through Public GitHub Actions Logs | Socket</bdi></a><br><span class="small"><bdi>socket.dev</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s33"><td>33</td><td><a href="https://socket.dev/blog/pyxcp-compromise" rel="noopener noreferrer nofollow"><bdi>pyxcp Supply Chain Compromise Uncovers Widespread Malware Distribution Across GitHub | Socket</bdi></a><br><span class="small"><bdi>socket.dev</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s34"><td>34</td><td><a href="https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html" rel="noopener noreferrer nofollow"><bdi>CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package&#39;s SVG Logo</bdi></a><br><span class="small"><bdi>thehackernews.com</bdi> · extract only</span></td><td>no date</td><td>C</td></tr>
+<tr id="s35"><td>35</td><td><a href="https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html" rel="noopener noreferrer nofollow"><bdi>Nine Backdoored AdalFlow Releases on PyPI Target AI API Keys and Cloud Credentials</bdi></a><br><span class="small"><bdi>thehackernews.com</bdi> · extract only</span></td><td>no date</td><td>C</td></tr>
+<tr id="s36"><td>36</td><td><a href="https://threat.myanna.net/supply-chain/" rel="noopener noreferrer nofollow"><bdi>Supply chain attacks and malicious packages | Threat Watch</bdi></a><br><span class="small"><bdi>threat.myanna.net</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s37"><td>37</td><td><a href="https://threatintel.leitwacht.eu/" rel="noopener noreferrer nofollow"><bdi>Leitwacht Threat Intel · live npm supply-chain detections</bdi></a><br><span class="small"><bdi>threatintel.leitwacht.eu</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s38"><td>38</td><td><a href="https://threatintel.leitwacht.eu/advisories" rel="noopener noreferrer nofollow"><bdi>Confirmed malicious npm packages · Leitwacht Threat Intel</bdi></a><br><span class="small"><bdi>threatintel.leitwacht.eu</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s39"><td>39</td><td><a href="https://threatroundup.com/news/lazarus-goldpan-npm-hijack-wallet-scoring-qianxin/" rel="noopener noreferrer nofollow"><bdi>Lazarus Scores Hacked Developers by Wallet, Then Picks Its Targets – ThreatRoundup</bdi></a><br><span class="small"><bdi>threatroundup.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s40"><td>40</td><td><a href="https://threatroundup.com/threat-actors/contagious-interview/" rel="noopener noreferrer nofollow"><bdi>Contagious Interview (WaterPlum) – ThreatRoundup</bdi></a><br><span class="small"><bdi>threatroundup.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s41"><td>41</td><td><a href="https://vigihq.com/attacks/centaur-sdk-py-pypi-2026" rel="noopener noreferrer nofollow"><bdi>centaur-sdk-py PyPI Kubernetes and Secret Stealer | Vigilance</bdi></a><br><span class="small"><bdi>vigihq.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s42"><td>42</td><td><a href="https://windowsforum.com/news/microsoft-links-artex-to-connectwise-breach-reports-deutz-updater-attack.457784/" rel="noopener noreferrer nofollow"><bdi>Microsoft Links ARTEX to ConnectWise Breach, Reports DEUTZ Updater Attack</bdi></a><br><span class="small"><bdi>windowsforum.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s43"><td>43</td><td><a href="https://www.loginsoft.com/cybersecurity-news-advisories/deutz-serdia-ai-supply-chain-attack" rel="noopener noreferrer nofollow"><bdi>DEUTZ SerDia Supply Chain Attack: AI Infostealer Explained</bdi></a><br><span class="small"><bdi>loginsoft.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s44"><td>44</td><td><a href="https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack" rel="noopener noreferrer nofollow"><bdi>AdalFlow Compromised on PyPI: Versions 1.1.5 to 1.1.13 Ship a Credential Stealer That Runs on Import - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s45"><td>45</td><td><a href="https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin" rel="noopener noreferrer nofollow"><bdi>Adoptium CI Incident: Two Bot Accounts Exposed Release Secrets, Reached Azure, and Re-Signed a Temurin Marketplace Listing - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s46"><td>46</td><td><a href="https://www.stepsecurity.io/blog/bex-co-bex-compromise" rel="noopener noreferrer nofollow"><bdi>bex-co/bex Compromised: CI Secrets Exfiltrated Through Public GitHub Actions Logs - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s47"><td>47</td><td><a href="https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline" rel="noopener noreferrer nofollow"><bdi>Seven Payloads in 80 Minutes: How the HashiCorp CI Attacker Adapted When Their Workflows Were Held - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s48"><td>48</td><td><a href="https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm" rel="noopener noreferrer nofollow"><bdi>Open Mercato CI Incident: A Compromised Maintainer Account Targeted Six Repositories and Exposed 32 Stored CI Secrets, Including npm and Signing Keys - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s49"><td>49</td><td><a href="https://www.stepsecurity.io/blog/redis-ci-account-compromise-timeline" rel="noopener noreferrer nofollow"><bdi>Redis CI Compromise: Secret-Dumping Workflows Pushed From Two Engineer Accounts - StepSecurity</bdi></a><br><span class="small"><bdi>stepsecurity.io</bdi> · extract only</span></td><td>no date</td><td>B</td></tr>
+<tr id="s50"><td>50</td><td><a href="https://t.me/thehackernews/11030" rel="noopener noreferrer nofollow"><bdi>North Korea’s Lazarus hackers are going after encrypted Chrome and Edge passwords.</bdi></a><br><span class="small"><bdi>The Hacker News (Telegram)</bdi></span></td><td>2026-12-25</td><td>C</td></tr>
+<tr id="s51"><td>51</td><td><a href="https://t.me/thehackernews/11042" rel="noopener noreferrer nofollow"><bdi>⚠️ An innocent-looking npm logo was hiding a 64 MB Windows malware installer.</bdi></a><br><span class="small"><bdi>The Hacker News (Telegram)</bdi></span></td><td>2026-12-28</td><td>C</td></tr>
+<tr id="s52"><td>52</td><td><a href="https://t.me/thehackernews/11043" rel="noopener noreferrer nofollow"><bdi>🚨 Nine backdoored versions of the AdalFlow AI framework hit PyPI in under 2 hours.</bdi></a><br><span class="small"><bdi>The Hacker News (Telegram)</bdi></span></td><td>2026-12-28</td><td>C</td></tr>
+<tr id="s1"><td>1</td><td><a href="https://t.me/thehackernews/10856" rel="noopener noreferrer nofollow"><bdi>🚨 HashiCorp urges users to pause automated Terraform and Vault upgrades after a supply chain attack.</bdi></a><br><span class="small"><bdi>The Hacker News (Telegram)</bdi></span></td><td>2026-12-08</td><td>C</td></tr>
+</table>
+<h2>How to read the grades</h2>
+<ul class="small"><li>The letter rates the best source behind a finding: A completely reliable, B usually reliable, C fairly reliable, D not usually reliable, E unreliable, F cannot be judged.</li><li>The number rates the information: 1 confirmed by independent sources, 2 probably true, 3 possibly true, 4 doubtful because sources disagree, 6 cannot be judged.</li><li>Confidence describes how good the evidence is. Likelihood describes how probable a judgement is. They are separate.</li><li>Copies of the same text, and several items from one publisher, count as one source.</li></ul>
+
+</article>
+</body>
+</html>

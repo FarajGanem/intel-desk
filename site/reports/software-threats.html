@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A report written by Intel Desk, an intelligence collection bot.">
+<title>Current threats to nginx, PAN-OS, SMA1000, PostgreSQL, WordPress, lodash, AdalFlow</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f4f2; color: #1d2420; font: 16px/1.55 system-ui, "Segoe UI", Arial, sans-serif; }
+article { max-width: 860px; margin: 28px auto; background: #fff; padding: 48px 56px; border: 1px solid #d9ddd8; }
+h1 { font-size: 30px; line-height: 1.2; margin: 4px 0 20px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #1f4d3f; break-after: avoid; }
+h3 { font-size: 16px; margin: 24px 0 8px; break-after: avoid; }
+a { color: #1b5e4b; }
+.type { color: #1b5e4b; font-weight: 600; margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; font-size: 15px; }
+dt { color: #59635d; } dd { margin: 0; overflow-wrap: anywhere; }
+.draft { margin: 20px 0 0; padding: 10px 14px; background: #fbf3dc; font-size: 15px; }
+.points { padding: 0; margin: 0; list-style: none; }
+.points li { padding: 10px 0; border-bottom: 1px solid #e6e9e5; font-size: 17px; }
+.finding { padding: 14px 0 16px; border-bottom: 1px solid #e6e9e5; }
+.statement { margin: 0 0 6px; font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 14px; color: #47514b; }
+.marks b { color: #1d2420; }
+.high::before, .moderate::before, .low::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; border: 2px solid #1f4d3f; }
+.high::before { background: #1f4d3f; } .moderate::before { background: linear-gradient(0deg, #1f4d3f 50%, #fff 50%); }
+.finding p { margin: 6px 0; }
+blockquote { margin: 8px 0; padding: 2px 0; padding-inline-start: 14px; border-inline-start: 2px solid #b9c3bc; font-size: 15px; color: #333c37; overflow-wrap: anywhere; break-inside: avoid; }
+.against blockquote { border-color: #a8481f; }
+.small { font-size: 14px; color: #59635d; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: start; color: #59635d; font-weight: 600; } th, td { padding: 7px 8px 7px 0; vertical-align: top; border-bottom: 1px solid #e6e9e5; }
+[dir=rtl] th, [dir=rtl] td { padding: 7px 0 7px 8px; }
+td { overflow-wrap: anywhere; } td:first-child { white-space: nowrap; } tr { break-inside: avoid; }
+tr:target { background: #fbf3dc; }
+@media (max-width: 640px) { article { margin: 0; padding: 24px 18px; border: 0; } table { display: block; overflow-x: auto; } td:first-child { white-space: normal; } }
+@page { margin: 18mm 16mm; }
+@media print { body { background: #fff; font-size: 11pt; } article { margin: 0; padding: 0; border: 0; max-width: none; } a { color: inherit; } }
+.before { color: #59635d; } .major { color: #97370f; font-weight: 600; }.demo { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 24px; background: #12352b; }
+.demo a { color: #fff; } @media print { .demo { display: none; } }
+</style>
+</head>
+<body>
+<nav class="demo" lang="en" dir="ltr"><a href="../index.html#reports">All example reports</a><a href="https://github.com/FarajGanem/intel-desk">Intel Desk on GitHub</a></nav>
+<article>
+<p class="type">Intelligence report</p>
+<h1 dir="auto">Current threats to nginx, PAN-OS, SMA1000, PostgreSQL, WordPress, lodash, AdalFlow</h1>
+<dl>
+  <dt>Task</dt><dd dir="auto">Which threats and attacks affect this software now: nginx, PAN-OS, SonicWall SMA1000, PostgreSQL, WordPress, npm/lodash, pypi/adalflow?</dd>
+  <dt>Period</dt><dd><bdi dir="ltr">2026-11-28 – 2026-12-28</bdi></dd>
+  <dt>Written</dt><dd><bdi dir="ltr">2026-12-28 21:04 UTC</bdi></dd>
+  <dt>Based on</dt><dd>40 items from 28 separate publishers, out of 376 collected</dd>
+  <dt>Analysis</dt><dd><bdi dir="ltr">anthropic/claude-opus-5.6</bdi></dd>
+</dl>
+<p class="draft">Written with AI. A person must review it before anyone relies on it.</p><p class="draft">TLP:AMBER. This page shows which software you use. Share it only with people who need it.</p>
+<h2>Key points</h2>
+<ul class="points">
+  <li>CISA now lists SMA1000 flaw CVE-2026-152654 as exploited. Users should install 12.4.3-04052 or higher and check exposed appliances for compromise. <span class="small"><a href="#f1">1</a>, <a href="#f9">9</a> · <span class="moderate">Confidence: moderate</span></span></li>
+  <li>Exploit attempts against PAN-OS flaw CVE-2026-0342 are reported by the vendor. No actor is identified for this or for the current SMA1000 activity. <span class="small"><a href="#f2">2</a>, <a href="#f8">8</a> · <span class="low">Confidence: low</span></span></li>
+  <li>AdalFlow versions 1.1.5 to 1.1.13 on PyPI stole credentials on import. For lodash, the evidence shows only a lookalike package. <span class="small"><a href="#f3">3</a>, <a href="#f12">12</a> · <span class="low">Confidence: low</span></span></li>
+  <li>WordPress sites face poisoned plugin notification feeds that add hidden administrators, and a wide file-upload campaign with few confirmed webshells. <span class="small"><a href="#f4">4</a>, <a href="#f5">5</a> · <span class="low">Confidence: low</span></span></li>
+  <li>Exploitation of NGINX flaw CVE-2026-123007 is claimed by one agency and disputed. Broad exploitation of the PostgreSQL-related flaws is likely not yet under way. <span class="small"><a href="#f6">6</a>, <a href="#f11">11</a> · <span class="low">Confidence: low</span></span></li>
+</ul>
+<h2>Your software</h2>
+<table><tr><th>Product</th><th>Version</th><th>From the internet</th><th>Open vulnerabilities</th><th>Fixes all that have a fix</th></tr>
+<tr><td><bdi>nginx</bdi></td><td><bdi dir="ltr">1.30.2</bdi></td><td>yes</td><td>Fix within 14 days: <b>22</b><br>Fix within 60 days: <b>5</b></td><td><bdi dir="ltr">1.30.9</bdi></td></tr>
+<tr><td><bdi>PAN-OS</bdi></td><td><bdi dir="ltr">11.1.2</bdi></td><td>yes</td><td>Fix within 3 days: <b>8</b><br>Fix within 14 days: <b>29</b><br>Fix within 60 days: <b>38</b></td><td><bdi dir="ltr">11.1.16-h5</bdi></td></tr>
+<tr><td><bdi>SonicWall SMA1000</bdi></td><td><bdi dir="ltr">–</bdi></td><td>yes</td><td>Fix within 3 days: <b>1</b></td><td><bdi dir="ltr">–</bdi></td></tr>
+<tr><td><bdi>PostgreSQL</bdi></td><td><bdi dir="ltr">16.1</bdi></td><td>no</td><td>Fix within 60 days: <b>3</b><br>Fix with the next upgrade: <b>93</b></td><td><bdi dir="ltr">16.16</bdi></td></tr>
+<tr><td><bdi>WordPress</bdi></td><td><bdi dir="ltr">6.4.0</bdi></td><td>yes</td><td>Fix within 3 days: <b>2</b><br>Fix within 14 days: <b>2</b><br>Fix within 60 days: <b>2</b><br>Not rated yet: <b>1</b></td><td><bdi dir="ltr">6.4.14</bdi></td></tr>
+<tr><td><bdi>pkg:npm/lodash</bdi></td><td><bdi dir="ltr">4.17.20</bdi></td><td>not stated, counted as yes</td><td>Fix within 14 days: <b>4</b></td><td><bdi dir="ltr">4.18.0</bdi></td></tr>
+<tr><td><bdi>pkg:pypi/adalflow</bdi></td><td><bdi dir="ltr">1.1.5</bdi></td><td>not stated, counted as yes</td><td>Remove now: <b>1</b></td><td><bdi dir="ltr">–</bdi></td></tr>
+</table>
+<h2>Vulnerabilities to fix first</h2>
+<section class="finding">
+  <p class="statement"><a href="https://osv.dev/vulnerability/MAL-2026-22343" rel="noopener noreferrer nofollow" dir="ltr">MAL-2026-22343</a> · <bdi>pkg:pypi/adalflow 1.1.5</bdi></p>
+  <p class="marks"><span class="major">Remove now</span>
+</p>
+<p>The package itself is an attack. Remove it, and treat the computer and its passwords as exposed.</p>  <p class="small"><bdi>Malicious code in adalflow (PyPI)</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3400" rel="noopener noreferrer nofollow" dir="ltr">CVE-2024-3400</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">11.1.2-h3</b></span><span>CVSS: <b dir="ltr">10.0</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">&gt;99%</b></span></p>
+<p>Attacks confirmed by CISA on 2024-04-12, used by ransomware groups.</p>  <p class="small"><bdi>A command injection as a result of arbitrary file creation vulnerability in the GlobalProtect feature of Palo Alto Networks PAN-OS software for specific PAN-OS versions and distinct feature configurations may enable an unauthenticated attacker to execute arbitrary code with root privileges on the firewall. Cloud...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-0012" rel="noopener noreferrer nofollow" dir="ltr">CVE-2024-0012</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">11.1.5-h1</b></span><span>CVSS: <b dir="ltr">9.8</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">&gt;99%</b></span></p>
+<p>Attacks confirmed by CISA on 2024-11-18, used by ransomware groups.</p>  <p class="small"><bdi>An authentication bypass in Palo Alto Networks PAN-OS software enables an unauthenticated attacker with network access to the management web interface to gain PAN-OS administrator privileges to perform administrative actions, tamper with the configuration, or exploit other authenticated privilege escalation...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0257" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-0257</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>CVSS: <b dir="ltr">9.1</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">96%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-05-29, used by ransomware groups.</p>  <p class="small"><bdi>Authentication bypass vulnerabilities in the GlobalProtect portal and gateway of Palo Alto Networks PAN-OS® software allows the attacker to bypass security restrictions and establish an unauthorized VPN connection. Panorama and Cloud NGFW are not impacted by these issues.</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-87902" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-87902</a> · <bdi>WordPress 6.4.0</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">6.4.12</b></span><span>CVSS: <b dir="ltr">8.1</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">96%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-09-25.</p>  <p class="small"><bdi>An unauthenticated attacker can make `get_page_template()` page-template resolution include a chosen readable local `.php` file outside the active theme directories. If relevant pre-conditions for both the server and the active theme are met, this can lead to RCE.</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-9474" rel="noopener noreferrer nofollow" dir="ltr">CVE-2024-9474</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">11.1.5</b></span><span>CVSS: <b dir="ltr">7.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">94%</b></span></p>
+<p>Attacks confirmed by CISA on 2024-11-18, used by ransomware groups.</p>  <p class="small"><bdi>A privilege escalation vulnerability in Palo Alto Networks PAN-OS software allows a PAN-OS administrator with access to the management web interface to perform actions on the firewall with root privileges. Cloud NGFW and Prisma Access are not impacted by this vulnerability.</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-119977" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-119977</a> · <bdi>WordPress 6.4.0</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">6.4.14</b></span><span>CVSS: <b dir="ltr">8.1</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">58%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-11-03.</p>  <p class="small"><bdi>WordPress Core is vulnerable to Remote Code Execution in versions 4.7 through 7.1.3. This is due to predictable, web-accessible staging paths used during full-package core upgrades. This makes it possible for unauthenticated attackers to execute code on the server during the upgrade window.</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0300" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-0300</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">11.1.4-h33</b></span><span>CVSS: <b dir="ltr">9.8</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">42%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-05-06.</p>  <p class="small"><bdi>A buffer overflow vulnerability in the User-ID™ Authentication Portal (aka Captive Portal) service of Palo Alto Networks PAN-OS software allows an unauthenticated attacker to execute arbitrary code with root privileges on the PA-Series and VM-Series firewalls by sending specially crafted packets. The risk of this...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0322" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-0322</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>Fixed in: <b dir="ltr">11.1.16-h3</b></span><span>CVSS: <b dir="ltr">8.6</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">3%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-10-14.</p>  <p class="small"><bdi>A remote code execution (RCE) vulnerability in the management interface of Palo Alto Networks PAN-OS® software enables an authenticated attacker with network access to execute arbitrary code with root privileges on the firewall. The security risk posed by this issue is minimized by restricting access to the...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-152654" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-152654</a> · <bdi>SonicWall SMA1000</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days, look for signs of an attack too</span>
+<span>CVSS: <b dir="ltr">9.8</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">2%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-12-28.</p>  <p class="small"><bdi>The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration, including can change security-relevant settings. On...</bdi></p>
+<p class="small">It is not clear whether your version is affected.</p></section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2025-0108" rel="noopener noreferrer nofollow" dir="ltr">CVE-2025-0108</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days</span>
+<span>Fixed in: <b dir="ltr">11.1.2-h18</b></span><span>CVSS: <b dir="ltr">9.1</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">&gt;99%</b></span></p>
+<p>Attacks confirmed by CISA on 2025-02-18.</p>  <p class="small"><bdi>An authentication bypass in the Palo Alto Networks PAN-OS software enables an unauthenticated attacker with network access to the management web interface to bypass the authentication otherwise required by the PAN-OS management web interface and invoke certain PHP scripts. While invoking these PHP scripts does not...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3393" rel="noopener noreferrer nofollow" dir="ltr">CVE-2024-3393</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="major">Fix within 3 days</span>
+<span>Fixed in: <b dir="ltr">11.1.5</b></span><span>CVSS: <b dir="ltr">8.7</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">30%</b></span></p>
+<p>Attacks confirmed by CISA on 2024-12-30.</p>  <p class="small"><bdi>A Denial of Service vulnerability in the DNS Security feature of Palo Alto Networks PAN-OS software allows an unauthenticated attacker to send a malicious packet through the data plane of the firewall that reboots the firewall. Repeated attempts to trigger this condition will cause the firewall to enter maintenance mode.</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0342" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-0342</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">11.1.4-h41</b></span><span>CVSS: <b dir="ltr">8.3</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">5%</b></span></p>
+<p>Attacks confirmed by CISA on 2026-12-10.</p>  <p class="small"><bdi>An improper validation vulnerability in the SAML authentication feature of Palo Alto Networks PAN-OS® software allows an unauthenticated user to cause a denial of service (DoS) by sending a specially crafted SAML response or to make unauthorized requests from the firewall to internal services. Repeated attempts to...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2025-0111" rel="noopener noreferrer nofollow" dir="ltr">CVE-2025-0111</a> · <bdi>PAN-OS 11.1.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">11.1.2-h18</b></span><span>CVSS: <b dir="ltr">7.1</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">2%</b></span></p>
+<p>Attacks confirmed by CISA on 2025-02-20.</p>  <p class="small"><bdi>An authenticated file read vulnerability in the Palo Alto Networks PAN-OS software enables an authenticated attacker with network access to the management web interface to read files on the PAN-OS filesystem that are readable by the “nobody” user. You can greatly reduce the risk of this issue by restricting access...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123007" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-123007</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">91%</b></span></p>
+  <p class="small"><bdi>This issue affects NGINX Plus or NGINX Open Source configurations that use HTTP/2. When NGINX processes undisclosed traffic, the flow control window can exceed the allowed threshold, potentially resulting in a heap buffer overflow typically followed by an NGINX worker segmentation fault. Additionally, attackers can...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-4439" rel="noopener noreferrer nofollow" dir="ltr">CVE-2024-4439</a> · <bdi>WordPress 6.4.0</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>CVSS: <b dir="ltr">7.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">71%</b></span></p>
+  <p class="small"><bdi>WordPress Core is vulnerable to Stored Cross-Site Scripting via user display names in the Avatar block in various versions up to 6.5.2 due to insufficient output escaping on the display name. This makes it possible for authenticated attackers, with contributor-level access and above, to inject arbitrary web scripts...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123633" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-123633</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">35%</b></span></p>
+  <p class="small"><bdi>When NGINX Plus or NGINX Open Source is configured to use HTTP/2 for client connections and proxy client requests to a backend, a specially crafted request can result in use-after-free in the worker process, if this process is running low on worker_connections. Additionally, attackers can execute code on systems...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-123634" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-123634</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">25%</b></span></p>
+  <p class="small"><bdi>This issue occurs when NGINX Plus or NGINX Open Source is configured as a proxy, the proxied server name includes variables, and a Server Side Includes (SSI) or mirror directive sends a subrequest to a location that resolves the same server name. Under these conditions, a specially crafted HTTP request may cause a...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-113425" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-113425</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">24%</b></span></p>
+  <p class="small"><bdi>When NGINX Plus or NGINX Open Source is configured as a mail proxy, undisclosed traffic can cause a use-after-free in an nginx worker process. Additionally, attackers can execute code on systems with Address Space Layout Randomization (ASLR) disabled or when the attacker can bypass ASLR. Impact: A remote...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-121810" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-121810</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">23%</b></span></p>
+  <p class="small"><bdi>Description: This issue affects NGINX Plus and NGINX Open Source configurations that use HTTP/3. A remote, unauthenticated attacker can cause a use-after-free condition in the NGINX worker process, leading to a restart. Exploitation also depends on conditions beyond the attacker’s control. Additionally, attackers...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2021-23337" rel="noopener noreferrer nofollow" dir="ltr">CVE-2021-23337</a> · <bdi>pkg:npm/lodash 4.17.20</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">4.17.21</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">21%</b></span></p>
+  <p class="small"><bdi>Command Injection in lodash</bdi></p>
+<p class="small">Urgency estimated from the CVSS score, because CISA has not rated it.</p></section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2020-28500" rel="noopener noreferrer nofollow" dir="ltr">CVE-2020-28500</a> · <bdi>pkg:npm/lodash 4.17.20</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">4.17.21</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">7%</b></span></p>
+  <p class="small"><bdi>Regular Expression Denial of Service (ReDoS) in lodash</bdi></p>
+<p class="small">Urgency estimated from the CVSS score, because CISA has not rated it.</p></section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-118899" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-118899</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.7</b></span><span>CVSS: <b dir="ltr">8.7</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">7%</b></span></p>
+  <p class="small"><bdi>When using the listen directive with the ssl parameter in the http block with TLSv1.3 enabled, an attacker can use a specially crafted TLS connection to cause an infinite loop in the NGINX worker process while reading the HTTP request body. As a result, the worker process stops accepting new connections and...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-42533" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-42533</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.30.4</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">7%</b></span></p>
+  <p class="small"><bdi>A vulnerability exists in NGINX Plus and NGINX Open Source when a map directive uses regex matching and a string expression references the map&#39;s regex capture variables before referencing the map output variable. Alternatively, the same result could be achieved by using a non-cacheable variable in a string...</bdi></p>
+</section>
+<section class="finding">
+  <p class="statement"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-42055" rel="noopener noreferrer nofollow" dir="ltr">CVE-2026-42055</a> · <bdi>nginx 1.30.2</bdi></p>
+  <p class="marks"><span class="">Fix within 14 days</span>
+<span>Fixed in: <b dir="ltr">1.31.2</b></span><span>CVSS: <b dir="ltr">9.2</b></span><span>Chance of exploitation in 30 days: <b dir="ltr">5%</b></span></p>
+  <p class="small"><bdi>NGINX Plus and NGINX Open Source have a vulnerability in the ngx_http_proxy_v2_module and ngx_http_grpc_module modules. This vulnerability exists when the proxy_http_version to 2 or grpc_pass directives are used to proxy HTTP/2 traffic, the ignore_invalid_headers directive is set to off, and the...</bdi></p>
+</section>
+<p>186 more are in vulnerabilities.csv.</p><p class="small">The time to fix follows the table in CISA&#39;s directive BOD 26-04, which binds US federal agencies and is a sound guide for others. These rows come from rules and official data, without AI. This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+
+<h2>Findings</h2>
+<h3 dir="auto">Which threat actors or campaigns are currently exploiting PAN-OS and SonicWall SMA1000 devices, and what do they do after gaining access?</h3><section class="finding" id="f1">
+  <p class="statement">1. CISA lists the SonicWall SMA1000 authentication bypass CVE-2026-152654 as exploited since 28 December 2026.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">A4</b></span></p>
+
+<p>The CISA listing appears in several items. SonicWall&#39;s older notice of 17 December had only reported suspected attempts, so the two positions differ in time and in certainty.</p><blockquote><bdi>“CISA lists CVE-2026-152654 as exploited, based on evidence of active exploitation (December 28, 2026).”</bdi> <a href="#s9" dir="ltr">[9]</a> <bdi class="small">searchandshield.com</bdi></blockquote><blockquote><bdi>“CISA added CVE-2026-152654 to its catalog of known exploited vulnerabilities on 2026-12-28.”</bdi> <a href="#s40" dir="ltr">[40]</a> <bdi class="small">NVD</bdi></blockquote><div class="against"><p class="small">Evidence against</p><blockquote><bdi>“However, exploitation affecting customer systems remains unconfirmed.”</bdi> <a href="#s8" dir="ltr">[8]</a> <bdi class="small">psirt.global.sonicwall.com</bdi></blockquote></div><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f2">
+  <p class="statement">2. Palo Alto Networks says that it is aware of attempts to exploit the PAN-OS SAML flaw CVE-2026-0342 on unpatched devices.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>Several items repeat the vendor statement, and CISA listed the flaw on 10 December. The reported effects are denial of service and forced requests to internal services, not device takeover.</p><blockquote><bdi>“Palo Alto Networks says it is aware of attempts to exploit unpatched PAN-OS devices that lacked the recommended mitigations.”</bdi> <a href="#s35" dir="ltr">[35]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“CISA added the vulnerability to the Known Exploited Vulnerabilities”</bdi> <a href="#s14" dir="ltr">[14]</a> <bdi class="small">caloes.ca.gov</bdi></blockquote><blockquote><bdi>“The vulnerability is tracked as CVE-2026-0342 and stems from improper cryptographic signature verification”</bdi> <a href="#s35" dir="ltr">[35]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f7">
+  <p class="statement">7. In earlier July attacks on SMA1000 appliances, threat actors installed custom Sou5, OrangeTail and RootRun malware.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>This shows what followed access in an earlier campaign that used other flaws. The same source says CISA linked some of those attacks to ransomware gangs. It does not show what follows CVE-2026-152654.</p><blockquote><bdi>“in July, threat actors abused two SMA1000 zero-days (CVE-2026-15409 and CVE-2026-15410) for weeks to install custom Sou5, OrangeTail, and RootRun malware on vulnerable appliances”</bdi> <a href="#s37" dir="ltr">[37]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“linked some of these attacks to ransomware gangs”</bdi> <a href="#s37" dir="ltr">[37]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f8">
+  <p class="statement">8. The public reporting does not identify who is behind the current PAN-OS CVE-2026-0342 and SMA1000 CVE-2026-152654 activity.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>Reviews of both the vendor and CISA material state that no actor is given. Behaviour after access is also not described for either flaw.</p><blockquote><bdi>“CISA does not say who is behind the attacks, when they began or how many appliances were hit.”</bdi> <a href="#s9" dir="ltr">[9]</a> <bdi class="small">searchandshield.com</bdi></blockquote><blockquote><bdi>“CISA added CVE-2026-152654 to the KEV catalog on 2026-12-28”</bdi> <a href="#s9" dir="ltr">[9]</a> <bdi class="small">searchandshield.com</bdi></blockquote><blockquote><bdi>“doesn’t say who made the attempts or whether any succeeded”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><blockquote><bdi>“CVE-2026-0342 In KEV since Dec 10, 2026”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><p class="small">Each of these sources supports a different part of the finding.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p><p class="small">Second check: only partly supported. The passages only show that CISA does not name the SMA1000 attackers and that the Palo Alto Networks advisory does not say who made the PAN-OS attempts, not that public reporting as a whole identifies no one.</p></section>
+<h3 dir="auto">How are attackers currently compromising nginx and PostgreSQL servers, including through misconfiguration, weak credentials, malicious configuration changes and cryptomining malware?</h3><section class="finding" id="f6">
+  <p class="statement">6. The Cyber Security Agency of Singapore says that the NGINX flaw CVE-2026-123007 is reportedly being actively exploited.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F4</b></span></p>
+
+<p>The agency gives no observer or technical detail. Tenable found no second source as of 11 December, so exploitation is disputed, although a proof of concept is public.</p><blockquote><bdi>“CVE-2026-123007 is reportedly being actively exploited, and a proof-of-concept exploit is publicly available.”</bdi> <a href="#s15" dir="ltr">[15]</a> <bdi class="small">csa.gov.sg</bdi></blockquote><div class="against"><p class="small">Evidence against</p><blockquote><bdi>“There are no confirmed reports of threat actors exploiting these CVEs as of December 11.”</bdi> <a href="#s25" dir="ltr">[25]</a> <bdi class="small">tenable.com</bdi></blockquote></div></section>
+<section class="finding" id="f11">
+  <p class="statement">11. The PostgreSQL-related flaws reported here, including the Adminer pre-authentication flaw, are not yet under broad exploitation.</p>
+    <p class="marks"><span>Judgement</span>
+<span>Likelihood: <b>likely</b> <bdi dir="ltr">(55-80%)</bdi></span>    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>Neither source reports exploitation, but the Adminer proof of concept is public and only days old. This assumes that the 14 CVEs in item 1 are those in the November PostgreSQL release, as the excerpt is cut. Attacks through weak credentials are not covered.</p><blockquote><bdi>“None of the 14 CVEs are confirmed exploited in the wild, and none appear in CISA&#39;s Known Exploited Vulnerabilities (KEV) Catalog as of this writing.”</bdi> <a href="#s1" dir="ltr">[1]</a> <bdi class="small">blackkite.com</bdi></blockquote><blockquote><bdi>“Still no CVE, and no public reports of exploitation.”</bdi> <a href="#s3" dir="ltr">[3]</a> <bdi class="small">corgea.com</bdi></blockquote><blockquote><bdi>“a NUL byte in the PostgreSQL database name gives pre-auth RCE up to 6.3.3”</bdi> <a href="#s3" dir="ltr">[3]</a> <bdi class="small">corgea.com</bdi></blockquote><p class="small">Each of these sources supports a different part of the finding.</p><p class="small">Second check: only partly supported. The passages report no confirmed or publicly reported exploitation at the time of writing, but the PostgreSQL statement is undated beyond a reference to the November 12 release and neither passage assesses how broad current exploitation is.</p></section>
+<h3 dir="auto">Which WordPress core, plugin or theme attacks are active now, at what scale, and what payloads do they deliver?</h3><section class="finding" id="f4">
+  <p class="statement">4. Attackers poisoned the notification feeds of ExtendThemes plugins and Popup Maker in December to run JavaScript in WordPress dashboards and add hidden administrator accounts.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>Wordfence documented both incidents but did not link them to one actor. Kubio has more than 80,000 installations and about 300,000 Popup Maker sites were reported exposed; these are exposure figures, not victim counts.</p><blockquote><bdi>“the threat actors poisoned the remote notification feeds that ExtendThemes plugins use to display promotional notices in the WordPress dashboard”</bdi> <a href="#s26" dir="ltr">[26]</a> <bdi class="small">wordfence.com</bdi></blockquote><blockquote><bdi>“created a hidden administrator account cloaked by a must-use plugin, and sent the new credentials to a command-and-control (C2) server”</bdi> <a href="#s26" dir="ltr">[26]</a> <bdi class="small">wordfence.com</bdi></blockquote><blockquote><bdi>“The attackers poisoned the vendor-controlled notification feed with a malicious global notice, triggering JavaScript execution when an administrator opened a WordPress dashboard page displaying the notice.”</bdi> <a href="#s36" dir="ltr">[36]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“it also enabled the threat actors to add hidden administrator accounts for persistence”</bdi> <a href="#s36" dir="ltr">[36]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“so about 300,000 sites are currently exposed to the supply-chain attack”</bdi> <a href="#s36" dir="ltr">[36]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f5">
+  <p class="statement">5. Censys says that a mass campaign against WordPress file-upload plugins scanned widely but had a webshell answering on only six sites.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>Censys read the operator&#39;s exposed working directory, which gives direct insight. It is a single source and covers one operator, observed from 12 to 23 December.</p><blockquote><bdi>“The scanning was wide and the yield was small.”</bdi> <a href="#s2" dir="ltr">[2]</a> <bdi class="small">censys.com</bdi></blockquote><blockquote><bdi>“A webshell answered on six sites.”</bdi> <a href="#s2" dir="ltr">[2]</a> <bdi class="small">censys.com</bdi></blockquote><blockquote><bdi>“The scripts name 14 CVEs from 2026 in 13 WordPress plugins and WordPress core.”</bdi> <a href="#s2" dir="ltr">[2]</a> <bdi class="small">censys.com</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<h3 dir="auto">Are lodash or AdalFlow affected by exploitation, package compromise, typosquatting or wider npm and PyPI supply chain campaigns?</h3><section class="finding" id="f3">
+  <p class="statement">3. Malicious AdalFlow versions 1.1.5 to 1.1.13 on PyPI ran a credential stealer when imported.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">A1</b></span></p>
+
+<p>The report cites StepSecurity, and OSV separately lists malicious code in the package. The versions were uploaded directly to PyPI, and how publishing access was obtained is unknown.</p><blockquote><bdi>“involved backdoored versions 1.1.5 to 1.1.13 that run a credential stealer targeting artificial intelligence (AI) API keys, cloud credentials, SSH keys, and other developer secrets upon importing them”</bdi> <a href="#s11" dir="ltr">[11]</a> <bdi class="small">thehackernews.com</bdi></blockquote><blockquote><bdi>“As of writing, the entire Python package has been quarantined on the Python Package Index (PyPI)”</bdi> <a href="#s11" dir="ltr">[11]</a> <bdi class="small">thehackernews.com</bdi></blockquote><blockquote><bdi>“Malicious code in adalflow (PyPI)”</bdi> <a href="#s39" dir="ltr">[39]</a> <bdi class="small">OSV</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f12">
+  <p class="statement">12. IT Cares says that the npm package lodash-utils-extra mimics lodash and delivers credential theft and a RAT.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>This is one source from March 2026 and concerns a lookalike package. No item reports a compromise or exploitation of lodash itself.</p><blockquote><bdi>“`lodash-utils-extra` | npm | lodash | Credential theft + RAT”</bdi> <a href="#s5" dir="ltr">[5]</a> <bdi class="small">itcares.ca</bdi></blockquote></section>
+<h3 dir="auto">What indicators of compromise, detection methods and mitigations do vendors, CERTs and incident responders report for these products?</h3><section class="finding" id="f9">
+  <p class="statement">9. SonicWall advises SMA1000 users to install 12.4.3-04052 or higher and to check exposed appliances for suspicious management API requests, unfamiliar SSH logins and changed accounts.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="moderate">Confidence: <b>moderate</b></span>
+    <span>Grade: <b dir="ltr">B3</b></span></p>
+
+<p>The fixed version appears in the vendor advisory and in press reporting. Users who cannot update are told to restrict the management interface and block inbound SSH.</p><blockquote><bdi>“Admins who can&#39;t immediately install 12.4.3-04052 (platform-hotfix) and higher firmware versions that address these security issues are advised to restrict access to the management interface and block inbound SSH access.”</bdi> <a href="#s37" dir="ltr">[37]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“checking for suspicious management API requests, SSH logins from unfamiliar addresses (especially as root), unknown entries in SSH authorized keys, changes to SSH settings, as well as new or changed accounts”</bdi> <a href="#s37" dir="ltr">[37]</a> <bdi class="small">bleepingcomputer.com</bdi></blockquote><blockquote><bdi>“12.4.3-04052 (platform-hotfix) and higher versions.”</bdi> <a href="#s8" dir="ltr">[8]</a> <bdi class="small">psirt.global.sonicwall.com</bdi></blockquote><p class="small">All of these sources appear to repeat one original source.</p><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p></section>
+<section class="finding" id="f10">
+  <p class="statement">10. PAN-OS users can block CVE-2026-0342 attacks with Threat IDs 510056, 510059 and 510060, but these do not protect Captive Portal.</p>
+    <p class="marks"><span>Reported</span>
+    <span class="low">Confidence: <b>low</b></span>
+    <span>Grade: <b dir="ltr">F6</b></span></p>
+
+<p>Fixes are reported for every affected maintenance release, so the signatures are a stopgap. An unexpected reboot into maintenance mode is a possible sign of attack.</p><blockquote><bdi>“Threat Prevention subscribers can block attacks with Threat IDs 510056, 510059 and 510060.”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><blockquote><bdi>“They need SSL decryption only for SAML traffic to a management interface, and they don’t protect Captive Portal.”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><blockquote><bdi>“Treat a firewall or Panorama appliance that reboots into maintenance mode unexpectedly as a possible attack”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><blockquote><bdi>“CVE-2026-0342 In KEV since Dec 10, 2026”</bdi> <a href="#s18" dir="ltr">[18]</a> <bdi class="small">defenderdaily.com</bdi></blockquote><p class="small">Confidence was lowered by rule, because of the number or rating of sources.</p><p class="small">Second check: only partly supported. The passages limit this protection to Threat Prevention subscribers and require SSL decryption for SAML traffic to a management interface, so it is not available to all PAN-OS users as the statement implies.</p></section>
+
+<h2>Timeline</h2>
+<table><tr><th>Date</th><th>Event</th><th>Source</th></tr>
+<tr><td>2026-11-12</td><td>The PostgreSQL project released security updates.</td><td><a href="#s1" dir="ltr">[1]</a></td></tr><tr><td>2026-11-26</td><td>Singapore&#39;s cyber agency warned of reported exploitation of an NGINX flaw.</td><td><a href="#s25" dir="ltr">[25]</a></td></tr><tr><td>2026-12-05</td><td>A malicious notice began to be served through the Kubio notification system.</td><td><a href="#s26" dir="ltr">[26]</a></td></tr><tr><td>2026-12-09</td><td>Palo Alto Networks disclosed CVE-2026-0342.</td><td><a href="#s14" dir="ltr">[14]</a></td></tr><tr><td>2026-12-10</td><td>CISA added CVE-2026-0342 to its catalog of exploited vulnerabilities.</td><td><a href="#s18" dir="ltr">[18]</a></td></tr><tr><td>2026-12-13</td><td>The first malicious plugin upload in the Popup Maker attack was reported.</td><td><a href="#s36" dir="ltr">[36]</a></td></tr><tr><td>2026-12-17</td><td>SonicWall published its notice on CVE-2026-152654.</td><td><a href="#s24" dir="ltr">[24]</a></td></tr><tr><td>2026-12-22</td><td>A university firewall began serving a WordPress attacker&#39;s toolkit and webshells.</td><td><a href="#s2" dir="ltr">[2]</a></td></tr><tr><td>2026-12-24</td><td>Backdoored AdalFlow versions were published on PyPI.</td><td><a href="#s11" dir="ltr">[11]</a></td></tr><tr><td>2026-12-25</td><td>Adminer 6.3.4 was released with a fix for a pre-authentication flaw.</td><td><a href="#s3" dir="ltr">[3]</a></td></tr><tr><td>2026-12-28</td><td>CISA added CVE-2026-152654 to its catalog of exploited vulnerabilities.</td><td><a href="#s40" dir="ltr">[40]</a></td></tr></table>
+<h2>Techniques (MITRE ATT&amp;CK)</h2>
+<table><tr><th>Technique</th><th>Tactic</th><th></th></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1190/" rel="noopener noreferrer" dir="ltr">T1190</a></td><td><bdi>Initial Access</bdi></td><td><bdi><b>Exploit Public-Facing Application</b></bdi><br>Attackers exploit or try to exploit flaws in internet-reachable SMA1000 appliances, PAN-OS devices, NGINX servers and WordPress plugins. <span class="small"><a href="#f1">1</a>, <a href="#f2">2</a>, <a href="#f5">5</a>, <a href="#f6">6</a>, <a href="#f7">7</a>, <a href="#f8">8</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1195/001/" rel="noopener noreferrer" dir="ltr">T1195.001</a></td><td><bdi>Initial Access</bdi></td><td><bdi><b>Supply Chain Compromise: Compromise Software Dependencies and Development Tools</b></bdi><br>Malicious packages were distributed through the PyPI and npm registries to developers who install them as dependencies. <span class="small"><a href="#f3">3</a>, <a href="#f12">12</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1204/005/" rel="noopener noreferrer" dir="ltr">T1204.005</a></td><td><bdi>Execution</bdi></td><td><bdi><b>User Execution: Malicious Library</b></bdi><br>The credential stealer runs when a user imports one of the backdoored adalflow versions. <span class="small"><a href="#f3">3</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1552/" rel="noopener noreferrer" dir="ltr">T1552</a></td><td><bdi>Credential Access</bdi></td><td><bdi><b>Unsecured Credentials</b></bdi><br>The stealer in adalflow targets AI API keys, cloud credentials and other developer secrets. <span class="small"><a href="#f3">3</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1552/004/" rel="noopener noreferrer" dir="ltr">T1552.004</a></td><td><bdi>Credential Access</bdi></td><td><bdi><b>Unsecured Credentials: Private Keys</b></bdi><br>The stealer in adalflow targets SSH keys. <span class="small"><a href="#f3">3</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1195/" rel="noopener noreferrer" dir="ltr">T1195</a></td><td><bdi>Initial Access</bdi></td><td><bdi><b>Supply Chain Compromise</b></bdi><br>Attackers poisoned the vendor-controlled notification feeds that the WordPress plugins use, without changing the plugin source code. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1059/007/" rel="noopener noreferrer" dir="ltr">T1059.007</a></td><td><bdi>Execution</bdi></td><td><bdi><b>Command and Scripting Interpreter: JavaScript</b></bdi><br>The malicious notices run arbitrary JavaScript in the browser of logged-in users who open the WordPress dashboard. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1136/" rel="noopener noreferrer" dir="ltr">T1136</a></td><td><bdi>Persistence</bdi></td><td><bdi><b>Create Account</b></bdi><br>The script created rogue administrator accounts on the affected WordPress sites. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1564/002/" rel="noopener noreferrer" dir="ltr">T1564.002</a></td><td><bdi>Stealth</bdi></td><td><bdi><b>Hide Artifacts: Hidden Users</b></bdi><br>A must-use plugin cloaked the administrator account that the attackers had created. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1505/" rel="noopener noreferrer" dir="ltr">T1505</a></td><td><bdi>Persistence</bdi></td><td><bdi><b>Server Software Component</b></bdi><br>The attackers installed rogue WordPress plugins that gave them PHP code execution, file management and persistence through hidden accounts. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1036/" rel="noopener noreferrer" dir="ltr">T1036</a></td><td><bdi>Stealth</bdi></td><td><bdi><b>Masquerading</b></bdi><br>The malicious plugin was disguised as &#39;WP Uploads Manager&#39;. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1583/001/" rel="noopener noreferrer" dir="ltr">T1583.001</a></td><td><bdi>Resource Development</bdi></td><td><bdi><b>Acquire Infrastructure: Domains</b></bdi><br>The JavaScript payload was hosted on look-alike domains that imitate Popup Maker. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1041/" rel="noopener noreferrer" dir="ltr">T1041</a></td><td><bdi>Exfiltration</bdi></td><td><bdi><b>Exfiltration Over C2 Channel</b></bdi><br>The script sent the new administrator credentials to a command-and-control server. <span class="small"><a href="#f4">4</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1595/002/" rel="noopener noreferrer" dir="ltr">T1595.002</a></td><td><bdi>Reconnaissance</bdi></td><td><bdi><b>Active Scanning: Vulnerability Scanning</b></bdi><br>The operator scanned hundreds of thousands of sites for WordPress and for plugins with file-upload flaws. <span class="small"><a href="#f5">5</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1505/003/" rel="noopener noreferrer" dir="ltr">T1505.003</a></td><td><bdi>Persistence</bdi></td><td><bdi><b>Server Software Component: Web Shell</b></bdi><br>The operator placed webshells through file-upload flaws, and a webshell answered on six sites. <span class="small"><a href="#f5">5</a></span></td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1036/005/" rel="noopener noreferrer" dir="ltr">T1036.005</a></td><td><bdi>Stealth</bdi></td><td><bdi><b>Masquerading: Match Legitimate Resource Name or Location</b></bdi><br>The malicious npm package lodash-utils-extra mimics the name of the legitimate lodash package. <span class="small"><a href="#f12">12</a></span></td></tr>
+</table>
+<h2>Names in this report</h2>
+<table><tr><td>Malware</td><td><bdi>Sou5</bdi></td></tr><tr><td>Malware</td><td><bdi>OrangeTail</bdi></td></tr><tr><td>Malware</td><td><bdi>RootRun</bdi></td></tr><tr><td>Malware</td><td><bdi>lodash-utils-extra</bdi></td></tr></table>
+<h2>Technical traces</h2>
+<p class="small">Addresses and file fingerprints that the sources name. They were not verified. Check them before you block anything.</p>
+<table><tr><td>IP address</td><td><bdi dir="ltr">103[.]69[.]197[.]43</bdi> <a href="#s2" dir="ltr">[2]</a></td></tr><tr><td>IP address</td><td><bdi dir="ltr">103[.]69[.]197[.]44</bdi> <a href="#s2" dir="ltr">[2]</a></td></tr><tr><td>Domain</td><td><bdi dir="ltr">wpopupmakerr[.]com</bdi> <a href="#s36" dir="ltr">[36]</a></td></tr></table>
+
+<h2>Other explanations</h2><ul><li><bdi>The SMA1000 activity could be limited to failed attempts, as SonicWall&#39;s 17 December notice allows. This is less convincing because CISA later listed the flaw on evidence of active exploitation.</bdi></li><li><bdi>The two WordPress feed attacks could be the work of one actor, because the technique is very similar. Wordfence did not link them, and the method is easy to copy.</bdi></li><li><bdi>The NGINX exploitation report could reflect proof-of-concept testing or scanning rather than real attacks. This cannot be excluded, because the Singapore agency gives no technical detail.</bdi></li><li><bdi>The lack of reported Adminer exploitation could reflect poor visibility over the holiday period rather than an absence of attacks. The evidence cannot settle this.</bdi></li></ul>
+<h2>What is still unknown</h2><ul><li><bdi>No item describes what attackers do after exploiting CVE-2026-0342 or CVE-2026-152654. Incident response reports and appliance forensic images could answer this.</bdi></li><li><bdi>No item covers cryptomining, weak credentials, misconfiguration or malicious configuration changes on nginx or PostgreSQL servers. Honeypot data and cloud incident reports could fill this gap.</bdi></li><li><bdi>It is not known who observed the NGINX exploitation reported by Singapore. A request to the agency or to F5 could clarify it.</bdi></li><li><bdi>The number of sites compromised through the Kubio and Popup Maker feeds is not given. Wordfence telemetry or hosting provider data could show it.</bdi></li><li><bdi>It is not known how attackers obtained publishing access to AdalFlow, or how many users installed the malicious versions. PyPI logs and a SylphAI incident report could help.</bdi></li><li><bdi>The evidence on lodash is one lookalike package from March 2026. Current npm advisories and lodash vulnerability records were not supplied.</bdi></li><li><bdi>Few technical indicators are included. Palo Alto Networks had published none as of 11 December, and the SMA1000 indicators mentioned by The Hacker News are not in the supplied text.</bdi></li></ul>
+<h2>What to watch</h2><ul><li><bdi>SonicWall updates advisory SNWLID-2026-0024 to confirm or deny customer compromise.</bdi></li><li><bdi>CISA changes the ransomware field for CVE-2026-152654 from Unknown to Known.</bdi></li><li><bdi>An incident responder publishes a case with malware or an actor linked to CVE-2026-152654 or CVE-2026-0342.</bdi></li><li><bdi>CISA adds CVE-2026-123007 to its catalog, or a second source publishes NGINX attack telemetry.</bdi></li><li><bdi>Web logs show %00 in the Adminer db parameter together with sslkey in the username, or web servers connect to unknown PostgreSQL hosts.</bdi></li><li><bdi>Another WordPress plugin vendor reports a poisoned notification feed.</bdi></li><li><bdi>New malicious PyPI or npm releases appear from accounts whose credentials were exposed by the AdalFlow stealer.</bdi></li></ul>
+
+<h2>What could not be read</h2>
+<ul><li><bdi>SonicWall SMA1000: 14 older vulnerabilities could not be checked without a version</bdi></li><li><bdi>PostgreSQL: 3 older vulnerabilities could not be checked from what the records say</bdi></li><li><bdi>WordPress: 24359 records mention it. The newest 2000 were read, and 585 that NVD filed under this product</bdi></li><li><bdi>WordPress: 5 older vulnerabilities could not be checked from what the records say</bdi></li><li><bdi>GDELT news search: the site could not be reached</bdi></li><li><bdi>1 more pages were found but not opened</bdi></li><li><bdi>35 pages not opened, the site could not be reached: csoonline.com, defenderdaily.com, caloes.ca.gov, redlegg.com, kpmdecoded.com, kbytechnologies.com, fisac.tw, sonicwall.com, psirt.global.sonicwall.com, cybersecuritydive.com, securityweek.com, cve.circl.lu, previdian.com, searchandshield.com, censys.com, wordfence.com, wpserverguard.com, thehackernews.com, hol.org, intel.threadlinqs.com, corgea.com, csa.gov.sg, tenable.com, badgersignal.com, tlpclear.fr, ibm.com, blackkite.com, trove.briskstack.com, itcares.ca, dependencywatch.io, vulners.com, vigihq.com</bdi></li><li><bdi>1 page not opened, not a text page (application/json): api.osv.dev</bdi></li><li><bdi>Telegram, thehackernews: only the latest messages were read</bdi></li><li><bdi>26 of 40 items have no date and may be older</bdi></li></ul>
+<h2>Sources</h2>
+<table><tr><th>#</th><th>Source</th><th>Published</th><th>Rating</th></tr>
+<tr id="s1"><td>1</td><td><a href="https://blackkite.com/blog/tprm-insights-java4shell-optimizely-supply-chain-attack-nginx2root-4everable2shell-agent2shell-postgresql-oracle-tns-listener-oracle-weblogic-server" rel="noopener noreferrer nofollow"><bdi>TPRM Insights: Java4Shell, Optimizely Supply Chain Attack, NGINX2Root, 4EverAble2Shell, Agent2Shell, PostgreSQL, Oracle TNS Listener, Oracle WebLogic Server</bdi></a><br><span class="small"><bdi>blackkite.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s2"><td>2</td><td><a href="https://censys.com/blog/operator-mass-exploits-wordpress-file-upload-plugins-university-firewall/" rel="noopener noreferrer nofollow"><bdi>WordPress File-Upload Plugins Exploited | Censys</bdi></a><br><span class="small"><bdi>censys.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s3"><td>3</td><td><a href="https://corgea.com/research/adminer-pdo-pgsql-nul-byte-pre-auth-rce-december-2026" rel="noopener noreferrer nofollow"><bdi>Adminer pre-auth RCE through a NUL byte | Corgea</bdi></a><br><span class="small"><bdi>corgea.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s4"><td>4</td><td><a href="https://cve.circl.lu/vuln/CVE-2026-152654" rel="noopener noreferrer nofollow"><bdi>CVE-2026-152654 - Vulnerability-Lookup</bdi></a><br><span class="small"><bdi>cve.circl.lu</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s5"><td>5</td><td><a href="https://itcares.ca/en/blog/npm-supply-chain-attack-2026.html" rel="noopener noreferrer nofollow"><bdi>npm Supply Chain Attack 2026: 1,700 Bad Packages Found</bdi></a><br><span class="small"><bdi>itcares.ca</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s6"><td>6</td><td><a href="https://kpmdecoded.com/palo-alto-pan-os-cve-2026-0342-saml-exploited/" rel="noopener noreferrer nofollow"><bdi>PAN-OS CVE-2026-0342 exploited: what to do now</bdi></a><br><span class="small"><bdi>kpmdecoded.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s7"><td>7</td><td><a href="https://previdian.com/CVE-2026-152654" rel="noopener noreferrer nofollow"><bdi>CVE-2026-152654: SMA1000 Authentication Bypass | Previdian</bdi></a><br><span class="small"><bdi>previdian.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s8"><td>8</td><td><a href="https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024" rel="noopener noreferrer nofollow"><bdi>Security Advisory</bdi></a><br><span class="small"><bdi>psirt.global.sonicwall.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s9"><td>9</td><td><a href="https://searchandshield.com/cve/cve-2026-152654-sonicwall-sma-1000" rel="noopener noreferrer nofollow"><bdi>CVE-2026-152654: SonicWall SMA 1000 auth bypass, patch now</bdi></a><br><span class="small"><bdi>searchandshield.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s10"><td>10</td><td><a href="https://thehackernews.com/2026/12/hackers-poison-wordpress-plugin.html" rel="noopener noreferrer nofollow"><bdi>Hackers Poison WordPress Plugin Notification Feeds to Plant Hidden Admin Accounts</bdi></a><br><span class="small"><bdi>thehackernews.com</bdi> · extract only</span></td><td>no date</td><td>C</td></tr>
+<tr id="s11"><td>11</td><td><a href="https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html" rel="noopener noreferrer nofollow"><bdi>Nine Backdoored AdalFlow Releases on PyPI Target AI API Keys and Cloud Credentials</bdi></a><br><span class="small"><bdi>thehackernews.com</bdi> · extract only</span></td><td>no date</td><td>C</td></tr>
+<tr id="s12"><td>12</td><td><a href="https://tlpclear.fr/editions/2026-12-26/a/a-adminer-pre-auth-rce-through-the-postgresql-connection-fixed?lang=en" rel="noopener noreferrer nofollow"><bdi>Adminer: pre-auth RCE through the PostgreSQL connection, fixed in 6.3.4, public PoC · Threat Brief 26/12/2026</bdi></a><br><span class="small"><bdi>tlpclear.fr</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s13"><td>13</td><td><a href="https://wpserverguard.com/blog/exploited-wordpress-plugins/" rel="noopener noreferrer nofollow"><bdi>Exploited WordPress Plugins: Live Tracker &amp; Fixed Versions</bdi></a><br><span class="small"><bdi>wpserverguard.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s14"><td>14</td><td><a href="https://www.caloes.ca.gov/wp-content/uploads/CSIC_Cyber_Advisory_Improper-Signature-Validation-Vulnerability-in-Palo-Alto-Networks-PAN-OS.pdf" rel="noopener noreferrer nofollow"><bdi>Improper Signature Validation Vulnerability in Palo Alto Networks PAN-OS</bdi></a><br><span class="small"><bdi>caloes.ca.gov</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s15"><td>15</td><td><a href="https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-168/" rel="noopener noreferrer nofollow"><bdi>Active Exploitation of Vulnerability in F5 NGINX | Cyber Security Agency of Singapore</bdi></a><br><span class="small"><bdi>csa.gov.sg</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s16"><td>16</td><td><a href="https://www.csoonline.com/article/4259711/palo-alto-networks-fixes-actively-exploited-flaw-in-pan-os-firewalls.html" rel="noopener noreferrer nofollow"><bdi>Palo Alto Networks fixes actively exploited flaw in PAN-OS firewalls | CSO Online</bdi></a><br><span class="small"><bdi>csoonline.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s17"><td>17</td><td><a href="https://www.cybersecuritydive.com/news/sonicwall-critical-flaw-sma-1000-exploitation/886429/" rel="noopener noreferrer nofollow"><bdi>SonicWall flags attempted exploitation of critical SMA 1000 flaw | Cybersecurity Dive</bdi></a><br><span class="small"><bdi>cybersecuritydive.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s18"><td>18</td><td><a href="https://www.defenderdaily.com/stories/2026/12/pan-os-saml-flaw-exploit-attempts-firewalls" rel="noopener noreferrer nofollow"><bdi>Exploited PAN-OS SAML flaw can knock firewalls into maintenance mode · Defender Daily</bdi></a><br><span class="small"><bdi>defenderdaily.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s19"><td>19</td><td><a href="https://www.fisac.tw/STIX_CASE/QueryStixCase/Detail?Uno=e5UMy7nEP3vd40rUZd8QEz__s_imXwTcA6gb19T5b__s_m3vI__e_" rel="noopener noreferrer nofollow"><bdi>金融資安資訊分享與分析中心</bdi></a><br><span class="small"><bdi>fisac.tw</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s20"><td>20</td><td><a href="https://www.ibm.com/support/pages/node/7302723" rel="noopener noreferrer nofollow"><bdi>Security Bulletin: IBM Cloud Pak for Data is vulnerable to denial of service and remote code execution due to NGINX (CVE-2026-123007, CVE-2026-123633, CVE-2026-123634, CVE-2026-121810, CVE-2026-113425)</bdi></a><br><span class="small"><bdi>ibm.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s21"><td>21</td><td><a href="https://www.kbytechnologies.com/news-security/pan-os-cve-2026-0342-saml-flaw-exploited-cisa-kev-24-december-hotfixes-16-december" rel="noopener noreferrer nofollow"><bdi>PAN-OS CVE-2026-0342: Exploited SAML Flaw</bdi></a><br><span class="small"><bdi>kbytechnologies.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s22"><td>22</td><td><a href="https://www.redlegg.com/blog/security-bulletin-palo-alto-networks-pan-os-saml-authentication-improper-signature-validation-vulnerability" rel="noopener noreferrer nofollow"><bdi>Security Bulletin: Palo Alto Networks PAN-OS SAML Authentication Improper Signature Validation Vulnerability</bdi></a><br><span class="small"><bdi>redlegg.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s23"><td>23</td><td><a href="https://www.securityweek.com/sonicwall-fixes-sma-1000-flaw-after-suspected-attacks/" rel="noopener noreferrer nofollow"><bdi>SonicWall Fixes SMA 1000 Flaw After Suspected Attacks - SecurityWeek</bdi></a><br><span class="small"><bdi>securityweek.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s24"><td>24</td><td><a href="https://www.sonicwall.com/support/notices/product-notice-sma-1000-series-12-4-3-firmware-affected-by-vulnerability/kA1VN000002vTyb0AE" rel="noopener noreferrer nofollow"><bdi>Product Notice: SMA 1000 Series 12.4.3 Firmware affected by Vulnerability</bdi></a><br><span class="small"><bdi>sonicwall.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s25"><td>25</td><td><a href="https://www.tenable.com/blog/nginx2root-cve-2026-123007-frequently-asked-questions-about-five-critical-nginx" rel="noopener noreferrer nofollow"><bdi>NGINX2Root FAQ: Five vulnerabilities in NGINX (CVE-2026-123007) | Tenable®</bdi></a><br><span class="small"><bdi>tenable.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s26"><td>26</td><td><a href="https://www.wordfence.com/blog/2026/12/extendthemes-supply-chain-compromise/" rel="noopener noreferrer nofollow"><bdi>PSA: Supply Chain Compromise in ExtendThemes Ecosystem via Poisoned Notification Feeds ExtendThemes Supply Chain Compromise: Kubio Attack</bdi></a><br><span class="small"><bdi>wordfence.com</bdi> · extract only</span></td><td>no date</td><td>F</td></tr>
+<tr id="s27"><td>27</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3400#exploited-2024-04-12" rel="noopener noreferrer nofollow"><bdi>CVE-2024-3400: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2024-04-12</td><td>A</td></tr>
+<tr id="s28"><td>28</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-0012#exploited-2024-11-18" rel="noopener noreferrer nofollow"><bdi>CVE-2024-0012: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2024-11-18</td><td>A</td></tr>
+<tr id="s29"><td>29</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-9474#exploited-2024-11-18" rel="noopener noreferrer nofollow"><bdi>CVE-2024-9474: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2024-11-18</td><td>A</td></tr>
+<tr id="s30"><td>30</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3393#exploited-2024-12-30" rel="noopener noreferrer nofollow"><bdi>CVE-2024-3393: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2024-12-30</td><td>A</td></tr>
+<tr id="s31"><td>31</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2025-0108#exploited-2025-02-18" rel="noopener noreferrer nofollow"><bdi>CVE-2025-0108: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2025-02-18</td><td>A</td></tr>
+<tr id="s32"><td>32</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0300#exploited-2026-05-06" rel="noopener noreferrer nofollow"><bdi>CVE-2026-0300: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2026-05-06</td><td>A</td></tr>
+<tr id="s33"><td>33</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0257#exploited-2026-05-29" rel="noopener noreferrer nofollow"><bdi>CVE-2026-0257: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2026-05-29</td><td>A</td></tr>
+<tr id="s34"><td>34</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0322#exploited-2026-10-14" rel="noopener noreferrer nofollow"><bdi>CVE-2026-0322: PAN-OS</bdi></a><br><span class="small"><bdi>NVD</bdi></span></td><td>2026-10-14</td><td>A</td></tr>
+<tr id="s35"><td>35</td><td><a href="https://www.bleepingcomputer.com/news/security/new-palo-alto-networks-pan-os-flaw-actively-targeted-in-attacks/" rel="noopener noreferrer nofollow"><bdi>New Palo Alto Networks PAN-OS flaw actively targeted in attacks</bdi></a><br><span class="small"><bdi>bleepingcomputer.com</bdi></span></td><td>2026-12-10</td><td>B</td></tr>
+<tr id="s36"><td>36</td><td><a href="https://www.bleepingcomputer.com/news/security/hackers-poison-popup-maker-plugin-feed-to-backdoor-wordpress-websites/" rel="noopener noreferrer nofollow"><bdi>Hackers poison Popup Maker plugin feed to backdoor WordPress websites</bdi></a><br><span class="small"><bdi>bleepingcomputer.com</bdi></span></td><td>2026-12-14</td><td>B</td></tr>
+<tr id="s37"><td>37</td><td><a href="https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/" rel="noopener noreferrer nofollow"><bdi>SonicWall warns of critical SMA1000 flaw targeted in attacks</bdi></a><br><span class="small"><bdi>bleepingcomputer.com</bdi></span></td><td>2026-12-18</td><td>B</td></tr>
+<tr id="s38"><td>38</td><td><a href="https://t.me/thehackernews/10965" rel="noopener noreferrer nofollow"><bdi>⚠️ SonicWall warns of suspected attacks targeting a critical SMA 1000 authentication bypass flaw (CVE-2026-152654, CVSS</bdi></a><br><span class="small"><bdi>The Hacker News (Telegram)</bdi></span></td><td>2026-12-18</td><td>C</td></tr>
+<tr id="s39"><td>39</td><td><a href="https://osv.dev/vulnerability/MAL-2026-22343" rel="noopener noreferrer nofollow"><bdi>MAL-2026-22343: pkg:pypi/adalflow</bdi></a><br><span class="small"><bdi>OSV</bdi></span></td><td>2026-12-24</td><td>A</td></tr>
+<tr id="s40"><td>40</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-152654#exploited-2026-12-28" rel="noopener noreferrer nofollow"><bdi>CVE-2026-152654: SonicWall SMA1000</bdi></a><br><span class="small"><bdi>NVD</bdi> · repeats <a href="#s4" dir="ltr">[4]</a></span></td><td>2026-12-28</td><td>A</td></tr>
+</table>
+<h2>How to read the grades</h2>
+<ul class="small"><li>The letter rates the best source behind a finding: A completely reliable, B usually reliable, C fairly reliable, D not usually reliable, E unreliable, F cannot be judged.</li><li>The number rates the information: 1 confirmed by independent sources, 2 probably true, 3 possibly true, 4 doubtful because sources disagree, 6 cannot be judged.</li><li>Confidence describes how good the evidence is. Likelihood describes how probable a judgement is. They are separate.</li><li>Copies of the same text, and several items from one publisher, count as one source.</li></ul>
+
+</article>
+</body>
+</html>

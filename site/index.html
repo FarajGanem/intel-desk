@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Intel Desk demo</title>
+<meta name="description" content="An intelligence collection bot. Read real reports, and see what happens to a finding when its quote is not in the source.">
+<meta property="og:title" content="Intel Desk: intelligence reports you can check">
+<meta property="og:description" content="Read real reports, and see what happens to a finding when its quote is not in the source.">
+<meta property="og:image" content="https://farajganem.github.io/intel-desk/preview.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312352b'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h9' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav><strong>Intel Desk</strong><a href="#reports">Reports</a><a href="#method">Method</a><a href="#limits">Limits</a><a href="https://github.com/FarajGanem/intel-desk">GitHub</a></nav>
+  <div class="hero">
+    <div class="intro">
+      <h1>Intelligence reports you can check</h1>
+      <p>Ask a question in plain words. Intel Desk searches news sites, web pages and Telegram, and writes a report. Every finding needs a quote, and code looks that quote up in the source.</p>
+      <p><a class="button" href="#reports">Read real reports</a></p>
+    </div>
+    <section class="check" aria-labelledby="try">
+      <h2 id="try">Try the quote check</h2>
+      <p class="label">Source text, collected on 28 December 2026</p>
+      <p id="source">CISA added CVE-2026-152654 to its catalog of known exploited vulnerabilities on 2026-12-28. The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability.</p>
+      <label for="quote">Quote behind the finding. Change it.</label>
+      <textarea id="quote" rows="3" spellcheck="false">CISA added CVE-2026-152654 to its catalog of known exploited vulnerabilities on 2026-12-28.</textarea>
+      <div class="tries">
+        <button type="button" data-quote="CISA added CVE-2026-152654 to its catalog of known exploited vulnerabilities on 2026-12-28.">Real quote</button>
+        <button type="button" data-quote="CISA added CVE-2026-152654 to its catalog of known exploited vulnerabilities on 2026-12-18.">Wrong date</button>
+        <button type="button" data-quote="SonicWall confirmed that attackers used CVE-2026-152654 against its customers.">Invented quote</button>
+        <button type="button" data-quote="CISA added">Too short</button>
+      </div>
+      <div id="result" class="kept" role="status">
+        <p id="verdict">Finding kept</p>
+        <p id="finding">CISA lists the SonicWall SMA1000 authentication bypass CVE-2026-152654 as exploited since 28 December 2026.</p>
+        <p id="why">The quote is in the source, word for word.</p>
+      </div>
+      <p class="note">The same rule as in <a href="https://github.com/FarajGanem/intel-desk/blob/main/src/intel_desk/evidence.py">the program</a>, rewritten for the browser. No AI runs on this page.</p>
+    </section>
+  </div>
+</header>
+
+<main>
+<section id="reports">
+  <h2>Six real reports</h2>
+  <p class="lead">Written by the program in December 2026 from live sources, each in two to four minutes. The findings are its own and were not reviewed by an analyst, so read them as examples and not as advice.</p>
+  <ul class="reports">
+    <li>
+      <h3><a href="reports/package-attacks.html">Answer a question</a></h3>
+      <p>Which attacks on open-source software and package registries were reported in the last two weeks, and how did they work?</p>
+      <p class="facts">12 findings from 40 texts. $0.62</p>
+    </li>
+    <li>
+      <h3><a href="reports/package-attacks-update.html">Follow a subject</a></h3>
+      <p>Four days later, the same subject again. The update lists only what changed.</p>
+      <p class="facts">10 changes from 40 new texts. $0.50</p>
+    </li>
+    <li>
+      <h3><a href="reports/software-threats.html">Check your software</a></h3>
+      <p>What has to be fixed first in a made-up list of seven products, and who attacks them now?</p>
+      <p class="facts">211 open vulnerabilities, 12 to fix within 3 days. $0.69</p>
+    </li>
+    <li>
+      <h3><a href="reports/competitors.html">Compare competitors</a></h3>
+      <p>What do PostHog, Mixpanel and Amplitude charge, who are they hiring, and where are they heading?</p>
+      <p class="facts">11 prices, 97 open jobs, 12 findings. $0.72</p>
+    </li>
+    <li>
+      <h3><a href="reports/claim-trail.html">Trace a claim</a></h3>
+      <p>Is an NGINX flaw really used in attacks? Who says so, and where did they get it?</p>
+      <p class="facts">10 texts took up the claim. None had its own source. $0.74</p>
+    </li>
+    <li>
+      <h3><a href="reports/crypto-exchanges-hebrew.html">Report in Hebrew</a></h3>
+      <p lang="he" dir="rtl">אילו פריצות לבורסות קריפטו דווחו בשבועיים האחרונים, ואיך הן בוצעו?</p>
+      <p class="facts">12 findings from 31 texts. $0.59</p>
+    </li>
+  </ul>
+  <p class="note">Some tables were made again with corrected code after the test. The <a href="https://github.com/FarajGanem/intel-desk#test-results">test results</a> say which and why.</p>
+</section>
+
+<section id="method">
+  <h2>What happens between question and report</h2>
+  <ol>
+    <li><strong>Collect.</strong> Claude writes the search words. Code gathers texts from feeds, web search, pages and public Telegram channels.</li>
+    <li><strong>Remove copies.</strong> Ten articles that repeat one press release count as one source.</li>
+    <li><strong>Assess.</strong> Claude writes findings with exact quotes. Code drops every finding whose quotes are not in the texts.</li>
+    <li><strong>Doubt.</strong> A second request tries to disprove each finding. What is only partly supported is marked.</li>
+    <li><strong>Grade.</strong> Fixed rules rate sources and information. They can lower the confidence but never raise it.</li>
+  </ol>
+</section>
+
+<section id="limits">
+  <h2>What it does not do</h2>
+  <ul>
+    <li>A checked quote proves that the source said it, not that it is true.</li>
+    <li>It declines tasks about private people, and removes email addresses and phone numbers.</li>
+    <li>It does not get around logins, paywalls or blocks. Each report lists what could not be read.</li>
+    <li>Its accuracy has not been measured against an independent analyst yet.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <a href="https://github.com/FarajGanem/intel-desk">Code and installation</a>
+  <a href="https://github.com/FarajGanem/intel-desk/blob/main/PRODUCT_BRIEF.md">Product brief</a>
+  <a href="https://github.com/FarajGanem/intel-desk/blob/main/USER_GUIDE.md">User guide</a>
+  <a href="https://github.com/FarajGanem/intel-desk/blob/main/USER_GUIDE.he.md" lang="he">מדריך בעברית</a>
+</footer>
+<script src="check.js"></script>
+</body>
+</html>

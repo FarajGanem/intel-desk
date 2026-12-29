@@ -188,6 +188,7 @@ pytest
 | `src/intel_desk/alerts.py` | Messages through your Telegram bot |
 | `src/intel_desk/llm.py` | OpenRouter client with a cost limit |
 | `src/intel_desk/web.py` | The local page |
+| `site/` | The demo site: real reports, and the quote check in the browser |
 | `src/intel_desk/status.py`, `bot.toml` | Optional connection to the [control center](https://github.com/FarajGanem/bots-portfolio/tree/main/control-center) of my business bots |
 
 ## Built with
