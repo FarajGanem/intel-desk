@@ -13,9 +13,11 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+from .competitors import Rival
 from .grading import LIKELIHOOD
 from .labels import LABELS
 from .models import Report, Update
+from .rumours import Trail
 from .threats import attack, defang, navigator, stix
 from .vulnerabilities import URGENCY, by_product
 
@@ -24,6 +26,15 @@ VULNERABILITY_COLUMNS = (
     "id software version urgency days forensic_triage status exploited ransomware automatable "
     "total_control estimated cvss epss fixed published url text"
 )
+PRICE_COLUMNS = (
+    "company plan kind amount currency period unit news before before_currency before_kind "
+    "compared_with checked quote url"
+)
+SPREAD_COLUMNS = (
+    "when source title url stance official basis parent via named archived reliability difference "
+    "quote"
+)
+JOB_COLUMNS = "company title department location opened news url"
 TEMPLATES = Path(__file__).parent / "templates"
 COLUMNS = "number source title url published collected reliability repeats sha256"
 BROWSERS = (
@@ -133,6 +144,10 @@ def save(report: Report | Update, folder: Path) -> list[Path]:
     text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
     evidence.write_text(text, encoding="utf-8")
     made = [html, markdown, table, evidence]
+    if report.trail and report.trail.appearances:
+        made.append(_save_trail(report.trail, folder / "spread.csv"))
+    if report.rivals:
+        made += _save_rivals(report.rivals, folder)
     if report.threats.vulnerabilities:
         made.append(_save_vulnerabilities(report, folder / "vulnerabilities.csv"))
     if report.plan.cyber and report.assessed or report.threats.vulnerabilities:
@@ -155,6 +170,41 @@ def _save_vulnerabilities(report: Report | Update, path: Path) -> Path:
             row += [v.exploited, v.ransomware, v.automatable, v.total, v.estimated, v.cvss, v.epss]
             row += [v.fixed, v.published, v.url, v.text]
             writer.writerow(_cell("" if value is None else value) for value in row)
+    return path
+
+
+def _save_rivals(rivals: list[Rival], folder: Path) -> list[Path]:
+    prices, jobs = [], []
+    for c in rivals:
+        for p in c.prices:
+            row = [c.name, p.plan, p.kind, p.amount, p.currency, p.period, p.unit, p.news]
+            before = (
+                [p.before.amount, p.before.currency, p.before.kind] if p.before else ["", "", ""]
+            )
+            prices.append([*row, *before, c.compared_with, c.checked, p.quote, c.price_page])
+        for j in [*c.jobs, *c.closed]:
+            jobs.append([c.name, j.title, j.department, j.location, j.opened, j.news, j.url])
+    made = []
+    for name, columns, rows in (
+        ("prices.csv", PRICE_COLUMNS, prices),
+        ("jobs.csv", JOB_COLUMNS, jobs),
+    ):
+        if rows:
+            made.append(folder / name)
+            with made[-1].open("w", newline="", encoding="utf-8-sig") as file:
+                writer = csv.writer(file)
+                writer.writerow(columns.split())
+                writer.writerows([_cell(value) for value in row] for row in rows)
+    return made
+
+
+def _save_trail(trail: Trail, path: Path) -> Path:
+    with path.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(SPREAD_COLUMNS.split())
+        for one in trail.appearances:
+            row = [getattr(one, name) for name in SPREAD_COLUMNS.split()]
+            writer.writerow(map(_cell, row))
     return path
 
 

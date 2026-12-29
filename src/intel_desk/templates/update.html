@@ -12,6 +12,8 @@
 <body>
 {% from "parts.html" import cite, quote, marks, register with context %}
 {% from "threats.html" import vulnerabilities, links with context %}
+{% from "rivals.html" import rivals with context %}
+{% from "trail.html" import trail with context %}
 <article>
 <p class="type">{{ t.update_title }}</p>
 <h1 dir="auto">{{ r.plan.title }}</h1>
@@ -24,6 +26,8 @@
 </dl>
 {% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
 {% if r.task.software %}<p class="draft">{{ t.handling }}</p>{% endif %}
+{{ trail() }}
+{{ rivals() }}
 {{ vulnerabilities() }}
 {% if r.changes %}<h2>{{ t.changes if r.assessed else t.new_passages }}</h2>{% endif %}
 {% for c in r.changes %}

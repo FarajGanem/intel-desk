@@ -78,7 +78,7 @@ class Fetcher:
         self._last: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
 
-    def json(self, url: str, body: dict | None = None, *, pause: float = 1.0) -> dict:
+    def json(self, url: str, body: dict | None = None, *, pause: float = 1.0, shape: type = dict):
         """Ask a public database. These are made for programs, so robots.txt does not apply."""
         if body is None:
             response = self.get(url, robots=False, pause=pause, limit=MAX_DATA)
@@ -91,7 +91,7 @@ class Fetcher:
             found = response.json()
         except ValueError as error:
             raise FetchError("the answer could not be read") from error
-        if not isinstance(found, dict):
+        if not isinstance(found, shape):
             raise FetchError("the answer could not be read")
         return found
 

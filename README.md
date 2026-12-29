@@ -1,6 +1,6 @@
 # Intel Desk
 
-An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, and it can check your software for vulnerabilities that attackers use now.
+An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, it can check your software for vulnerabilities that attackers use now, it can compare your competitors, and it can trace a claim back to its source.
 
 [![Tests](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml)
 
@@ -64,6 +64,34 @@ List what you run, and the report starts with what to fix first. It combines off
 - **Ready for other tools.** STIX 2.1 for threat intelligence platforms, a layer for ATT&CK Navigator and a table for Excel. The STIX file never says which versions you run.
 - **Can be followed.** A repeated check sends an alert when a new vulnerability appears, or when a known one starts to be exploited.
 
+## Compare competitors
+
+List the companies. The report shows their prices, open jobs and announcements side by side, followed by an assessment of where each one is heading.
+
+![The part of a report that compares three companies by prices, open jobs and announcements, with a quote for every price](examples/competitors-report.png)
+
+*A report from 29 December 2026 on three product analytics companies. It took about three minutes and cost $0.72. [Read all of it](examples/competitors-report.md).*
+
+- **Only a site is needed.** It looks for the pricing page, the job board and the feed of announcements by itself. What it cannot find, you can add to the list.
+- **No price without proof.** Claude reads the pricing page, and code keeps an amount only if it stands in a quote from that page.
+- **Jobs as a signal.** Open jobs come from the public interfaces of Greenhouse, Lever, Ashby and SmartRecruiters, counted by department. In repeated checks, one or two openings in an existing team are not reported.
+- **Can be followed.** An alert is sent when a price changes, when hiring shifts or when something is launched.
+- **Public pages only.** It does not sign in, and it does not collect lists of employees.
+
+## Trace a claim
+
+Give it a claim instead of a question. The report shows who passes it on, who doubts it, and which source everything leads back to.
+
+![The part of a report that traces the claim that an NGINX flaw is used in attacks, with its status and each text that takes it up](examples/claim-trail-report.png)
+
+*A report from 28 December 2026 on a real claim. Four texts state it, none has its own source, and most lead back to one company's list. The vendor doubts it. [Read all of it](examples/claim-trail-report.md).*
+
+- **Who took it from whom.** Code connects the texts by forwarded messages, links, copied passages and the source that a text names. A later text is never shown as the source of an earlier one.
+- **One step further back.** Links to a named source that was not found yet are opened too.
+- **Repeats do not count.** The status is "confirmed" only when the party concerned says so itself, and never because many sites repeat the claim.
+- **Careful about "first".** It says "earliest text found", lists texts without a date, and looks up when the Internet Archive first saw a page.
+- **Can be followed.** An alert is sent when the status changes, when someone denies it, or when an earlier or independent source turns up.
+
 ## Try it in two minutes
 
 You need Python 3.11 or later. No keys are needed to collect.
@@ -91,11 +119,20 @@ echo "nginx, 1.30.2, exposed" > software.txt
 intel-desk report --software software.txt
 ```
 
+```bash
+echo "PostHog, posthog.com, jobs.ashbyhq.com/posthog" > competitors.txt
+intel-desk report --competitors competitors.txt
+```
+
+```bash
+intel-desk report --claim "Company X is about to buy company Y" --days 60 --channel thehackernews
+```
+
 For the assessment, copy `.env.example` to `.env` and add your [OpenRouter](https://openrouter.ai) key. Reports can be written in English or Hebrew. See the [user guide](USER_GUIDE.md) ([עברית](USER_GUIDE.he.md)).
 
 ## Test results
 
-Tried on real sources with Claude Opus 5.6 through OpenRouter on 27 and 28 December 2026:
+Tried on real sources with Claude Opus 5.6 through OpenRouter from 27 to 29 December 2026:
 
 | Test | Result |
 |---|---|
@@ -103,6 +140,9 @@ Tried on real sources with Claude Opus 5.6 through OpenRouter on 27 and 28 Decem
 | Following a subject: a first report limited to news up to 24 December, then a real check on 28 December | 10 changes from 40 new texts, 5 of them important enough for an alert. $0.50 |
 | A list of 7 products, first against the official databases and then with the news | 211 open vulnerabilities, 12 of them to fix within 3 days. 12 findings and 16 attack techniques. $0.69 |
 | The STIX file of that report | Passed the [OASIS validator](https://github.com/oasis-open/cti-stix-validator) |
+| Comparing three real companies | 11 prices, 97 open jobs and 9 announcements. 12 findings. $0.72 |
+| Noticing a price change on a real pricing page, compared with a copy in which one price was altered by hand | Found, with the right old and new price |
+| Tracing a real claim | 10 of 40 texts took it up, 4 of them stated it. No publisher had its own source, and the status was "disputed". $0.74 |
 | Second check | In every report it marked between one and five findings as only partly supported |
 | Two tasks about private people | Both declined before anything was collected |
 | A task about public statements of a well-known CEO | Accepted, as intended |
@@ -112,13 +152,17 @@ Tried on real sources with Claude Opus 5.6 through OpenRouter on 27 and 28 Decem
 | Hacker News search | Works, but often finds nothing for longer searches |
 | GDELT news search | Worked on the first day and did not answer on the second |
 
+The trial with competitors stopped at first, because one real page had a comment in an unusual place. It also showed that a column with the "lowest price" misleads, since it set a price per gigabyte beside a monthly plan. The column now shows how many prices were read. In the example only that column was changed.
+
+The trial with a claim showed that the first version called it "confirmed", because a national agency had passed on a report. Now an authority confirms a claim only when it speaks from its own knowledge. The trail in the example was made again from the same texts after that change.
+
 The trial with software showed two weaknesses. For three nginx flaws the report named a fix from the newer release line, although the line in use had its own. And the list of open questions said that records for one package were missing, although the table contains them. Both causes were fixed. The software table in the example was made again from the same data, and the text that Claude wrote was left as it was.
 
 The first trial of the updates showed a weakness: the headline of a change came from a sentence that had not been through the second check. Headlines and alerts now use only the checked statement, and the example was made after that.
 
 The first reports also exposed mistakes in the grading rules. Nearly everything was rated "low" because no source had a rating, and one finding was rated "high" although each source covered a different incident. Both rules were changed, and the example above was made afterwards.
 
-**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram.
+**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram. The same is true of older copies from the Internet Archive, which the test machine could not reach, so no example shows a price history.
 
 ```bash
 pip install -e ".[dev]"
@@ -138,6 +182,8 @@ pytest
 | `src/intel_desk/software.py` | Reads software lists and compares versions |
 | `src/intel_desk/vulnerabilities.py` | Looks up vulnerabilities and sets the time to fix |
 | `src/intel_desk/threats.py` | Attack techniques, technical traces, STIX and ATT&CK Navigator files |
+| `src/intel_desk/competitors.py` | Prices, jobs and announcements of companies, and what changed |
+| `src/intel_desk/rumours.py` | The trail of a claim: connections, status and what is new |
 | `src/intel_desk/watch.py` | Repeated checks, schedule, budget and what is known so far |
 | `src/intel_desk/alerts.py` | Messages through your Telegram bot |
 | `src/intel_desk/llm.py` | OpenRouter client with a cost limit |

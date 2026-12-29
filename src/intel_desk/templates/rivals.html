@@ -1,0 +1,36 @@
+{# What competitors show in public. In an update, only what changed. #}
+{% macro price(p) %}{% if p.kind == "paid" %}<b dir="ltr">{{ p.shown }}</b> {{ t.periods[p.period] }}{% if p.unit %}, <bdi>{{ p.unit }}</bdi>{% endif %}{% else %}{{ t.price_kinds[p.kind] }}{% endif %}{% endmacro %}
+{% macro rivals() %}
+{% if r.rivals %}
+<h2>{{ t.rivals }}</h2>
+{% if not is_update %}
+<table><tr><th>{{ t.company }}</th><th>{{ t.prices }}</th><th>{{ t.price_changes }}</th><th>{{ t.open_jobs }}</th><th>{{ t.opened_jobs }}</th><th>{{ t.launches }}</th></tr>
+{% for c in r.rivals %}<tr><td><bdi>{{ c.name }}</bdi></td><td>{{ c.current|length or "–" }}</td><td>{{ c.price_news|length if c.compared_with and c.prices else "–" }}</td><td>{{ c.jobs|length if c.board else "–" }}</td><td>{{ c.opened|length if c.board else "–" }}</td><td>{{ c.launches|length if c.launches else "–" }}</td></tr>
+{% endfor %}
+</table>
+<p class="small">{{ t.rivals_note }}</p>
+{% endif %}
+{% for c in r.rivals if (c.price_news if is_update else c.prices) %}
+{% if loop.first %}<h3>{{ t.prices }}</h3>
+<table><tr><th>{{ t.company }}</th><th>{{ t.plan }}</th><th>{{ t.price }}</th><th>{{ t.change }}</th></tr>{% endif %}
+{% for p in (c.price_news if is_update else c.prices) %}
+<tr><td>{% if loop.first %}<a href="{{ link(c.price_page) }}" rel="noopener noreferrer nofollow"><bdi>{{ c.name }}</bdi></a>{% endif %}</td><td><bdi>{{ p.plan }}</bdi></td><td>{{ price(p) }}<br><span class="small">“<bdi>{{ p.quote }}</bdi>”</span></td><td>{% if p.news %}<span class="major">{{ t.price_news[p.news] }}</span>{% if p.before %}<br>{{ t.before }}: {{ price(p.before) }}{% endif %}<br><span class="small">{{ t.compared_with.format(date=c.compared_with) }}</span>{% elif c.compared_with %}<span class="small">{{ t.no_change.format(date=c.compared_with) }}</span>{% else %}–{% endif %}</td></tr>
+{% endfor %}
+{% if loop.last %}</table>{% endif %}
+{% endfor %}
+{% for c in r.rivals if (c.moves if is_update else c.jobs) %}
+{% if loop.first %}<h3>{{ t.hiring }}</h3>{% endif %}
+<section class="finding">
+<p class="statement"><a href="{{ link(c.board) }}" rel="noopener noreferrer nofollow"><bdi>{{ c.name }}</bdi></a>: {{ t.hiring_line.format(open=c.jobs|length, new=c.opened|length) }}{% if c.closed %}, {{ t.closed_line.format(n=c.closed|length) }}{% endif %}</p>
+{% if c.jobs and not is_update %}<p>{% for name, count, new in c.departments[:8] %}<bdi>{{ name or t.no_department }}</bdi> <b>{{ count }}</b>{% if new %} (+{{ new }}){% endif %}{{ " · " if not loop.last }}{% endfor %}{% if c.departments|length > 8 %} · {{ t.more_departments.format(n=c.departments|length - 8) }}{% endif %}</p>{% endif %}
+{% if c.moves %}<ul>{% for j in c.moves[:8] %}<li>{% if j.news == "closed" %}{{ t.closed }}: {% endif %}<bdi>{{ j.title }}</bdi>{% if j.department or j.location %} <span class="small"><bdi>{{ [j.department, j.location]|select|join(", ") }}</bdi></span>{% endif %}</li>{% endfor %}</ul>{% if c.moves|length > 8 %}<p class="small">{{ t.more_jobs.format(n=c.moves|length - 8) }}</p>{% endif %}{% endif %}
+</section>
+{% endfor %}
+{% for c in r.rivals if c.launches %}
+{% if loop.first %}<h3>{{ t.launches }}</h3><table><tr><th>{{ t.date }}</th><th>{{ t.company }}</th><th>{{ t.announcement }}</th></tr>{% endif %}
+{% for l in c.launches %}<tr><td><bdi dir="ltr">{{ l.date }}</bdi></td><td><bdi>{{ c.name }}</bdi></td><td><a href="{{ link(l.url) }}" rel="noopener noreferrer nofollow"><bdi>{{ l.title }}</bdi></a></td></tr>
+{% endfor %}
+{% if loop.last %}</table><p class="small">{{ t.launches_note }}</p>{% endif %}
+{% endfor %}
+{% endif %}
+{% endmacro %}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -10,10 +11,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from . import competitors, rumours
 from .analyst import Analyst, OfflineAnalyst, ScopeError
 from .collect import telegram_account, telegram_public, web
 from .config import Source, Sources
-from .evidence import added_text, hits, redact, select
+from .evidence import added_text, hits, mark_copies, redact, select
 from .llm import LLMError
 from .models import Item, Picture, Plan, Report, Task, Update
 from .net import Fetcher, FetchError, clean
@@ -37,6 +39,15 @@ class Memory:
     pages: dict[str, str] = field(default_factory=dict)  # last text of the pages asked for
 
     vulnerabilities: dict[str, list[str]] = field(default_factory=dict)  # urgency, exploited
+
+    companies: dict[str, dict] = field(default_factory=dict)  # prices, jobs, launches by site
+
+    trail: dict = field(default_factory=dict)  # what is known about a claim
+
+    def add_rivals(self, found: list[competitors.Rival]) -> None:
+        for rival in found:
+            known = self.companies.get(rival.site, {})
+            self.companies[rival.site] = competitors.remember(rival, known)
 
     def add_vulnerabilities(self, found: list[Vulnerability]) -> None:
         self.vulnerabilities |= {v.key: [v.urgency, v.exploited] for v in found}
@@ -156,7 +167,7 @@ class Desk:
             "done",
             title=update.plan.title,
             assessed=update.assessed,
-            changes=len(update.changes) + len(update.threats.vulnerabilities),
+            changes=update.count,
             items=len(update.new_items),
             cost=update.cost,
         )
@@ -177,17 +188,21 @@ class Desk:
         plan = self.analyst.plan(task)
         limits: list[str] = []
         found = self._vulnerabilities(task, limits, state)
-        raw = as_items(found) + self._collect(task, plan, limits, state)
+        rivals = self._rivals(task, limits, state)
+        raw = as_items(found) + competitors.as_items(rivals)
+        raw += self._collect(task, plan, limits, state)
         items = select(raw, task, plan.keywords, needed=plan.needed)
         state.step(f"Collected {len(raw)} items, kept {len(items)} that fit the task")
         undated = sum(item.published is None for item in items)
         if undated:
             limits.append(f"{undated} of {len(items)} items have no date and may be older")
         report = Report(task, plan, self.analyst.name, items, limits=limits, seen=len(raw))
+        report.trail = self._trail(task, plan, items, limits, state)
         if items:
             state.step("Writing and checking the assessment")
             self.analyst.assess(report)
         report.threats.vulnerabilities = found
+        report.rivals = rivals
         if plan.cyber:
             state.step("Listing techniques and technical traces")
             # Of all the texts that were collected, only those behind a finding are on the subject.
@@ -211,8 +226,10 @@ class Desk:
         plan, limits = picture.plan, []
         found = self._vulnerabilities(task, limits, state)
         news = changes(found, memory.vulnerabilities)
-        raw = as_items(news) + self._collect(task, plan, limits, state)
-        if not raw and not found:
+        rivals = self._rivals(task, limits, state, memory.companies)
+        raw = as_items(news) + competitors.as_items(rivals, update=True)
+        raw += self._collect(task, plan, limits, state)
+        if not raw and not found and not any(r.price_page or r.board for r in rivals):
             raise RunError("no source could be read: " + "; ".join(limits[:3]))
         known = list(picture.items.values())
         first = picture.last_item + 1
@@ -222,17 +239,22 @@ class Desk:
         update = Update(
             task, plan, self.analyst.name, since, items, first, limits=limits, seen=len(raw)
         )
+        update.trail = self._trail(task, plan, items, limits, state, memory.trail)
         if items:
             state.step("Comparing them with what was known")
             self.analyst.compare(update, picture)
         update.threats.vulnerabilities = news
+        update.rivals = [rival for rival in rivals if rival.news_count]
         if plan.cyber and update.changes:
             state.step("Listing techniques and technical traces")
             self.analyst.link(update, [c.finding for c in update.changes if c.kind != "passage"])
         memory.add(raw, items, plan, task.urls)
         memory.add_vulnerabilities(found)
+        memory.add_rivals(rivals)
+        if update.trail:
+            memory.trail = rumours.remember(update.trail)
         update.cost = self.analyst.cost
-        if update.changes or news:
+        if update.count:
             findings = [change.finding for change in update.changes]
             cited = {q.item for f in findings for q in (*f.evidence, *f.against)}
             update.items = items + [item for item in known if item.number in cited]
@@ -247,6 +269,68 @@ class Desk:
             return []
         lookup = Lookup(self.fetcher, task.since.date(), limits, state.step)
         return lookup.find(list(task.software))
+
+    def _trail(
+        self,
+        task: Task,
+        plan: Plan,
+        items: list[Item],
+        limits: list[str],
+        state: State,
+        known: dict | None = None,
+    ) -> rumours.Trail | None:
+        """Who said it first and who repeats whom. Follows named sources one step further back."""
+        if not task.claim:
+            return None
+        found = self._appearances(task, items, limits, state) if items else []
+        rumours.connect(found)
+        links = rumours.to_follow(found)
+        if links and self.analyst.trace:
+            state.step(f"Following {len(links)} links to the sources that are named")
+            pages = [{"url": url, "requested": True} for url in links]
+            more = [i for i in self._open_pages(pages, limits, state) if i.text.strip()]
+            more = [i for i in more if hits(f"{i.title}\n{i.text}", plan.keywords)]
+            for number, item in enumerate(more, max(i.number for i in items) + 1):
+                item.number = number
+                item.title, item.text = redact(item.title.strip()), redact(item.text.strip())
+                item.sha256 = hashlib.sha256(item.text.encode()).hexdigest()
+            if more:
+                items += more
+                mark_copies(items)
+                found += self._appearances(task, more, limits, state)
+        trail = rumours.build(task.text, found, known)
+        rumours.date_with_archive(self.fetcher, trail, limits, state.step)
+        return trail
+
+    def _appearances(
+        self, task: Task, items: list[Item], limits: list[str], state: State
+    ) -> list[rumours.Appearance]:
+        state.step("Tracing the claim through the texts")
+        numbered = {item.number: item for item in items}
+        raw: dict[int, dict] | None = None
+        if self.analyst.trace:
+            try:
+                raw = self.analyst.trace(task, items)
+            except LLMError as error:
+                limits.append(f"Tracing the claim: {error}")
+        found = []
+        for number, item in numbered.items():
+            if raw is not None and number not in raw:
+                continue
+            one = rumours.appearance(item, raw[number] if raw is not None else None, numbered)
+            if one:
+                found.append(one)
+        return found
+
+    def _rivals(
+        self, task: Task, limits: list[str], state: State, known: dict | None = None
+    ) -> list[competitors.Rival]:
+        if not task.companies:
+            return []
+        lookup = competitors.Lookup(
+            self.fetcher, task.since, limits, state.step, self.analyst.prices
+        )
+        return lookup.find(list(task.companies), known)
 
     def _collect(self, task: Task, plan: Plan, limits: list[str], state: State) -> list[Item]:
         items: list[Item] = []
@@ -284,6 +368,8 @@ class Desk:
             channels.setdefault(telegram_name(name), Source(name))
         for channel in channels.values():
             state.step(f"Reading the Telegram channel {channel.name}")
+            if task.claim:  # A claim can be older than the messages that are read below.
+                items += self._older_messages(channel, plan, limits)
             try:
                 found, complete = telegram_public.read_channel(
                     self.fetcher, channel.name, task.since, channel.reliability
@@ -312,6 +398,18 @@ class Desk:
             except FetchError as error:
                 limits.append(f"Telegram groups: {error}")
         return items
+
+    def _older_messages(self, channel: Source, plan: Plan, limits: list[str]) -> list[Item]:
+        found: list[Item] = []
+        for words in plan.searches[:3]:
+            try:
+                found += telegram_public.search_channel(
+                    self.fetcher, channel.name, words, channel.reliability
+                )
+            except FetchError as error:
+                limits.append(f"Telegram, search in {channel.name}: {error}")
+                break
+        return found
 
     def _search(self, task: Task, plan: Plan, limits: list[str]) -> list[dict]:
         found: list[dict] = []

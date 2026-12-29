@@ -9,10 +9,14 @@
     <label>Look back, in days<input type="number" name="days" value="30" min="1" max="365"></label>
     <label>Report language<select name="language"><option value="en">English</option><option value="he">Hebrew</option></select></label>
   </div>
+  <label>Kind of task <span class="muted">A claim is traced back to who said it first</span><select name="kind"><option value="question">Question</option><option value="claim">Claim to trace</option></select></label>
   <label>Repeat <span class="muted">A watch checks again and reports only what changed</span><select name="repeat"><option value="">Once</option><option value="6h">Every 6 hours</option><option value="1d">Every day</option><option value="1w">Every week</option></select></label>
   <label>Public Telegram channels <span class="muted">Names or links, separated by commas</span><input name="channels" placeholder="@channel_name"></label>
   <details><summary>Check software for vulnerabilities</summary>
     <label>Your software <span class="muted">One per line: name, version, and exposed or internal. Or paste a CycloneDX file. Fill in this field alone to ask about threats to all of it.</span><textarea name="software" dir="ltr" maxlength="100000" placeholder="nginx, 1.30.2, exposed&#10;PostgreSQL, 16.1, internal&#10;pkg:npm/lodash@4.17.20"></textarea></label>
+  </details>
+  <details><summary>Compare competitors</summary>
+    <label>Companies <span class="muted">One per line: name and website. Add the address of the pricing page or job board if it is not found. Fill in this field alone to ask what they are doing.</span><textarea name="companies" dir="ltr" maxlength="5000" placeholder="Example, example.com&#10;Other, other.com, other.com/plans, jobs.lever.co/other"></textarea></label>
   </details>
   <details><summary>More options</summary>
     <label>Extra keywords <span class="muted">Separated by commas</span><input name="keywords" dir="auto"></label>

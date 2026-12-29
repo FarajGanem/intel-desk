@@ -1,8 +1,8 @@
 # Intel Desk: product brief
 
-An intelligence collection bot. It turns a question into a report in which every claim can be checked, and then follows the subject and reports what changed. For security teams it also checks a list of software against current attacks.
+An intelligence collection bot. It turns a question into a report in which every claim can be checked, and then follows the subject and reports what changed. It also checks a list of software against current attacks, compares competitors and traces claims to their source.
 
-- **Stage:** Working prototype. Five full reports and several updates were made from real sources. No analyst has judged them yet.
+- **Stage:** Working prototype. Seven full reports and several updates were made from real sources. No analyst has judged them yet.
 - **Basis of this brief:** The code, the tests and public sources. No users were interviewed, so statements about users are assumptions.
 
 ## Problem
@@ -21,7 +21,7 @@ Collecting open sources is slow, and most of the time goes to opening, copying a
 
 ## Scope
 
-**Included:** news feeds, web search, single pages, public Telegram channels, groups the user already belongs to, repeated checks with alerts on Telegram, vulnerabilities in a list of software, reports in English and Hebrew.
+**Included:** news feeds, web search, single pages, public Telegram channels, groups the user already belongs to, repeated checks with alerts on Telegram, vulnerabilities in a list of software, prices, jobs and announcements of competitors, tracing a claim to its source, reports in English and Hebrew.
 
 **Left out on purpose:**
 
@@ -43,6 +43,9 @@ Collecting open sources is slow, and most of the time goes to opening, copying a
 | Silence has to mean that nothing changed | A monitor that fails quietly is worse than none | One message after three failed checks |
 | Time to fix comes from CISA's public table, not from the model | A deadline has to be explainable, and the same input has to give the same answer | It knows nothing about what a system is worth to its owner |
 | Versions are not sent to the model | A list of outdated software is useful to an attacker | Claude cannot say whether a described attack fits the version |
+| A price needs a quote from the pricing page | A wrong price leads to a wrong decision, and models misread tables | Prices behind sliders or a sign-in are missing |
+| Few jobs are not news | Openings come and go every day, and an alert has to mean something | The first hire in an existing team goes unnoticed |
+| A claim is never called true | The program sees who says what, not what happened | People who want a verdict get a status and have to decide themselves |
 | Collected text is saved | Pages change and disappear | Copies need care with copyright and personal data |
 
 ## Success metrics
@@ -60,7 +63,7 @@ The targets are proposals.
 | Findings that a person confirms from their quotes | at least 9 of 10 | Not measured yet |
 | Findings rated too confidently, in a person's view | at most 1 of 10 | Not measured yet |
 | Important events missed, compared with a manual search | at most 2 of 10 | Not measured yet |
-| Cost of one report | under $1 | $0.59 to $0.69 in five reports |
+| Cost of one report | under $1 | $0.59 to $0.74 in seven reports |
 | Vulnerabilities matched to the right version, compared with vendor advisories | at least 95 of 100 | Not measured yet. A few were compared by hand |
 | Alerts that a person finds worth the interruption | at least 8 of 10 | Not measured yet |
 | Cost of one check with news | under $0.30 | $0.34 to $0.51. Missed |
@@ -81,6 +84,7 @@ The targets are proposals.
 | Collected text tries to give the model orders | The model has no tools while it reads, and its quotes are checked | A manipulated source can still colour the wording |
 | Several sources repeat one false claim | Copies count once, and Claude looks for a shared origin | Coordinated campaigns that reword the claim |
 | A vulnerability is missed because a product has another name in the database | Similar names are suggested, and unread records are counted | Products that no database covers |
+| A company changes its site and the pages are no longer found | The report names what is missing, and the user can give the address | Job boards other than the four supported ones |
 | Misuse against individuals | Tasks about private people are declined, contact details are removed | Offline mode cannot judge a task |
 | Platform terms, above all Telegram's | Public previews by default, account access only after sign-in | The user has to check their own case |
 

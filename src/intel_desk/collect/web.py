@@ -5,7 +5,8 @@ from __future__ import annotations
 import calendar
 import datetime as dt
 import json
-from urllib.parse import urlencode, urlsplit
+import re
+from urllib.parse import urlencode, urljoin, urlsplit
 
 import feedparser
 import trafilatura
@@ -14,6 +15,7 @@ from lxml import html
 from ..config import Source, Sources
 from ..models import Item
 from ..net import Fetcher, FetchError, clean
+from ..rumours import links_in
 
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 HACKER_NEWS = "https://hn.algolia.com/api/v1/search_by_date"
@@ -38,17 +40,32 @@ def _date(value: str | None) -> dt.datetime | None:
     return found if found.tzinfo else found.replace(tzinfo=dt.UTC)
 
 
+def _exact_date(tree) -> dt.datetime | None:
+    """The hour of publication, which only the page's own data for search engines gives."""
+    stamps = tree.xpath(
+        '//meta[@property="article:published_time" or @itemprop="datePublished"]/@content'
+    )
+    for script in tree.xpath('//script[@type="application/ld+json"]/text()'):
+        stamps += re.findall(r'"datePublished"\s*:\s*"([^"]+)"', script)
+    return next((found for stamp in stamps if (found := _date(stamp))), None)
+
+
 def read_page(fetcher: Fetcher, url: str, sources: Sources, **known) -> Item:
     """Download one page and keep only the article text."""
     response = fetcher.get(url)
     kind = response.headers.get("content-type", "").split(";")[0].strip()
     if kind == "text/plain":
-        text, title, published = response.text, "", None
+        text, title, published, links = response.text, "", None, []
     elif kind in {"text/html", "application/xhtml+xml", ""}:
         found = trafilatura.bare_extraction(response.content, url=url, with_metadata=True)
         if not found or not found.text or len(found.text) < 80:
             raise FetchError("no readable text")
         text, title, published = found.text, found.title or "", _date(found.date)
+        tree = html.fromstring(response.content)
+        exact = _exact_date(tree)
+        if exact and (not published or abs(exact - published) < dt.timedelta(days=2)):
+            published = exact
+        links = links_in([urljoin(url, a.strip()) for a in tree.xpath("//p//a/@href")])
     else:
         raise FetchError(f"not a text page ({kind})")
     domain = domain_of(str(response.request.url))
@@ -62,6 +79,7 @@ def read_page(fetcher: Fetcher, url: str, sources: Sources, **known) -> Item:
         published=known.get("published") or published,
         reliability=known.get("reliability") or sources.rating_for(domain),
         requested=known.get("requested", False),
+        links=links,
     )
 
 

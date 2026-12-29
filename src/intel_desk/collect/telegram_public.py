@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from urllib.parse import quote
 
 from lxml import html
 
 from ..models import Item
 from ..net import Fetcher, FetchError
+from ..rumours import links_in
 
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{3,31}")
 MAX_PAGES = 10
@@ -62,6 +64,7 @@ def parse_page(markup: str, name: str, reliability: str = "F") -> tuple[list[Ite
         origin = f"t.me/{name.lower()}"
         if forwarded and (match := re.search(r"t\.me/([A-Za-z]\w{3,31})", forwarded[0])):
             origin = f"t.me/{match.group(1).lower()}"  # The words belong to the first channel.
+        links = texts[0].xpath(".//a/@href")
         items.append(
             Item(
                 "telegram",
@@ -72,9 +75,20 @@ def parse_page(markup: str, name: str, reliability: str = "F") -> tuple[list[Ite
                 text,
                 dt.datetime.fromisoformat(stamps[0]),
                 reliability,
+                links=links_in(links),
+                forwarded=forwarded[0].split("?")[0] if forwarded else "",
             )
         )
     return items, min(numbers, default=0)
+
+
+def search_channel(
+    fetcher: Fetcher, channel: str, words: str, reliability: str = "F"
+) -> list[Item]:
+    """The newest messages of a channel that contain the words, however old they are."""
+    name = channel_name(channel)
+    page = fetcher.get(f"https://t.me/s/{name}?q={quote(words)}")
+    return parse_page(page.text, name, reliability)[0]
 
 
 def read_channel(

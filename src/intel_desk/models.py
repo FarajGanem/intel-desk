@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from .competitors import Company, Rival
+    from .rumours import Trail
     from .software import Software
     from .vulnerabilities import Vulnerability
 
@@ -24,6 +26,8 @@ class Task:
     use_feeds: bool = True
     use_search: bool = True
     software: tuple[Software, ...] = ()
+    companies: tuple[Company, ...] = ()  # competitors whose prices and jobs are compared
+    claim: bool = False  # the text is a claim that has to be traced, not a question
     after: dt.datetime | None = None  # a repeated check looks back only to the one before it
 
     @property
@@ -65,6 +69,8 @@ class Item:
     score: float = 0.0
     number: int = 0
     same_as: int = 0  # number of the item whose text this one repeats
+    links: list[str] = field(default_factory=list)  # addresses in the text
+    forwarded: str = ""  # the Telegram message that this one passes on
 
     def as_json(self) -> dict:
         data = asdict(self)
@@ -170,6 +176,8 @@ class Report:
     created: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     collected: list[Item] = field(default_factory=list)  # everything read, for a watch
     threats: Threats = field(default_factory=Threats)
+    rivals: list[Rival] = field(default_factory=list)
+    trail: Trail | None = None
 
     @property
     def assessed(self) -> bool:
@@ -218,10 +226,19 @@ class Update:
     cost: float = 0.0
     created: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     threats: Threats = field(default_factory=Threats)
+    rivals: list[Rival] = field(default_factory=list)
+    trail: Trail | None = None
 
     @property
     def assessed(self) -> bool:
         return self.engine != "offline"
+
+    @property
+    def count(self) -> int:
+        """How many things changed. Zero means that nothing is written or sent."""
+        records = len(self.threats.vulnerabilities) + sum(r.news_count for r in self.rivals)
+        records += self.trail.news_count if self.trail else 0
+        return len(self.changes) + records
 
     @property
     def new_items(self) -> list[Item]:

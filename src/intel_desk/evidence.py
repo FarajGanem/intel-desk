@@ -101,7 +101,8 @@ def select(
     now = dt.datetime.now(dt.UTC)
     kept: dict[str, Item] = {}
     for item in items:
-        old_record = item.kind == "record"  # an old vulnerability can still be open
+        # An old vulnerability can still be open, and a claim can be older than expected.
+        old_record = item.kind == "record" or task.claim
         if (
             item.published
             and not old_record

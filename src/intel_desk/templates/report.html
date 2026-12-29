@@ -12,6 +12,8 @@
 <body>
 {% from "parts.html" import cite, quote, marks, register with context %}
 {% from "threats.html" import vulnerabilities, links with context %}
+{% from "rivals.html" import rivals with context %}
+{% from "trail.html" import trail with context %}
 {% macro bullets(title, entries) %}{% if entries %}<h2>{{ title }}</h2><ul>{% for entry in entries %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}{% endmacro %}
 <article>
 <p class="type">{{ t.report }}</p>
@@ -34,6 +36,8 @@
 {% endfor %}
 </ul>
 {% endif %}
+{{ trail() }}
+{{ rivals() }}
 {{ vulnerabilities() }}
 <h2>{{ t.findings if r.assessed else t.passages }}</h2>
 {% if not r["items"] %}<p>{{ t.empty }}</p>{% endif %}

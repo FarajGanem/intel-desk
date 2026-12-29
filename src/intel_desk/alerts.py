@@ -79,13 +79,75 @@ def urgent(update: Update) -> list[Vulnerability]:
     ]
 
 
+def count(update: Update) -> int:
+    return (
+        len(worth_telling(update))
+        + len(urgent(update))
+        + (update.trail.news_count if update.trail else 0)
+        + sum(rival.news_count for rival in update.rivals)
+    )
+
+
+def _trail_lines(update: Update, t: dict) -> list[str]:
+    trail = update.trail
+    if not trail:
+        return []
+    lines = []
+    if trail.changed:
+        now, old = t["claim_status"][trail.status], t["claim_status"][trail.before]
+        lines.append(f"🔴 <b>{now}</b>\n{t['status_before'].format(status=old)}")
+    if trail.earlier:
+        one = trail.first
+        when = one.when.replace("T", " ")
+        lines.append(f"<b>{t['first_seen']}</b>\n{_link(one.url, one.source)}, {when}")
+    for one in trail.news:
+        who = f", {t['official']}" if one.official else ""
+        text = f"<b>{t['stances'][one.stance]}{who}</b>\n{_link(one.url, one.source)}"
+        lines.append(text + (f": “{safe(one.quote, 300)}”" if one.quote else ""))
+    return lines
+
+
+def _link(url: str, text: str, limit: int = 80) -> str:
+    name = safe(text, limit)
+    return f'<a href="{escape(url, quote=True)}">{name}</a>' if url.startswith("https://") else name
+
+
+def _rival_lines(update: Update, t: dict) -> list[str]:
+    """Prices first, because they are what people want to hear about at once."""
+    prices, others = [], []
+
+    def price(p) -> str:
+        if p.kind != "paid":
+            return t["price_kinds"][p.kind]
+        return " ".join(filter(None, (safe(p.shown, 40), t["periods"][p.period])))
+
+    for c in update.rivals:
+        for p in c.price_news:
+            text = f"🔴 <b>{t['price_news'][p.news]}</b>\n{_link(c.price_page, c.name)}, "
+            text += f"{safe(p.plan, 80)}: {price(p)}"
+            if p.before:
+                text += f". {t['before']}: {price(p.before)}"
+            prices.append(text)
+        if c.moves:
+            text = f"<b>{t['hiring']}</b>\n{_link(c.board, c.name)}: "
+            text += t["hiring_line"].format(open=len(c.jobs), new=len(c.opened))
+            if c.closed:
+                text += ", " + t["closed_line"].format(n=len(c.closed))
+            others.append(text)
+        others += [
+            f"<b>{t['announcement']}</b>\n{safe(c.name, 80)}: {_link(x.url, x.title, 200)}"
+            for x in c.launches
+        ]
+    return prices + others
+
+
 def message(title: str, update: Update) -> str:
     """The changes that matter, most important first, with a link to each source."""
     t = LABELS[update.task.language]
     told = worth_telling(update)
     alarms = urgent(update)
     items = {item.number: item for item in update.items}
-    text = f"<b>{safe(title, 200)}</b>\n{t['changes']}: {len(told) + len(alarms)}"
+    text = f"<b>{safe(title, 200)}</b>\n{t['changes']}: {count(update)}"
     shown = 0
     for one in alarms[:MAX_CHANGES]:
         link = f'<a href="{escape(one.url, quote=True)}">{escape(one.id)}</a>'
@@ -93,6 +155,12 @@ def message(title: str, update: Update) -> str:
         text += t["news"][one.news]
         if one.fixed:
             text += f". {t['fixed']}: {safe(one.fixed, 40)}"
+        shown += 1
+    records = [*_trail_lines(update, t)[:MAX_CHANGES], *_rival_lines(update, t)[:MAX_CHANGES]]
+    for line in records:
+        if len(text) + len(line) > MAX_MESSAGE - 100:
+            break
+        text += f"\n\n{line}"
         shown += 1
     for change in told[:MAX_CHANGES]:
         links = {}
@@ -114,8 +182,7 @@ def message(title: str, update: Update) -> str:
             break
         text += block
         shown += 1
-    if len(told) + len(alarms) > shown:
-        left = len(told) + len(alarms) - shown
+    if left := count(update) - shown:
         text += "\n\n" + t["more_changes"].format(n=left)
     return text
 

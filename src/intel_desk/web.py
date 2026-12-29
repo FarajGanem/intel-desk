@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import competitors
 from .models import Task
 from .pipeline import Desk, RunError, State, new_folder
 from .software import default_task, parse
@@ -28,6 +29,9 @@ FILES = {
     "sources.csv": "text/csv",
     "evidence.json": "application/json",
     "vulnerabilities.csv": "text/csv",
+    "spread.csv": "text/csv",
+    "prices.csv": "text/csv",
+    "jobs.csv": "text/csv",
     "stix.json": "application/json",
     "attack-layer.json": "application/json",
 }
@@ -143,6 +147,8 @@ def create_app(
         channels: Annotated[str, Form(max_length=1000)] = "",
         urls: Annotated[str, Form(max_length=5000)] = "",
         software: Annotated[str, Form(max_length=100_000)] = "",
+        kind: Annotated[Literal["question", "claim"], Form()] = "question",
+        companies: Annotated[str, Form(max_length=5000)] = "",
         repeat: Annotated[Literal["", "6h", "1d", "1w"], Form()] = "",
     ):
         own_page_only(request)
@@ -150,9 +156,14 @@ def create_app(
             listed = tuple(parse(software))
         except ValueError as error:
             raise HTTPException(422, f"Software: {error}") from error
+        try:
+            rivals = tuple(competitors.parse(companies))
+        except ValueError as error:
+            raise HTTPException(422, f"Competitors: {error}") from error
         task = task.strip() or default_task(listed, language)
+        task = task or competitors.default_task(rivals, language)
         if len(task) < 5:
-            raise HTTPException(422, "Write what you want to know, or list software")
+            raise HTTPException(422, "Write what you want to know, or list software or competitors")
         job = Task(
             task,
             language,
@@ -161,6 +172,8 @@ def create_app(
             channels=split(channels),
             urls=split(urls),
             software=listed,
+            companies=rivals,
+            claim=kind == "claim",
         )
         if repeat:
             watch = watches.add(job, interval(repeat))

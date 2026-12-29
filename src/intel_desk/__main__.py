@@ -9,9 +9,10 @@ import os
 import sys
 from pathlib import Path
 
-from . import alerts
+from . import alerts, competitors
 from .analyst import Analyst, OfflineAnalyst
 from .config import ConfigError, load_env_file, load_sources
+from .labels import LABELS
 from .llm import DEFAULT_MODEL, OpenRouter
 from .models import Task
 from .net import Fetcher, FetchError
@@ -49,8 +50,9 @@ def make_watches(args) -> Watches:
 
 def make_task(args) -> Task:
     text = args.task.strip() or default_task(args.software, args.language)
+    text = text or competitors.default_task(args.competitors, args.language)
     if not text:
-        sys.exit("Write what you want to know, or give a list with --software")
+        sys.exit("Write what you want to know, or give a list with --software or --competitors")
     return Task(
         text,
         args.language,
@@ -62,6 +64,8 @@ def make_task(args) -> Task:
         not args.no_feeds,
         not args.no_search,
         tuple(args.software),
+        tuple(args.competitors),
+        args.claim,
     )
 
 
@@ -83,6 +87,17 @@ def report(args) -> None:
         print(f"{found} vulnerabilities in your software, {len(urgent)} to fix within 3 days")
     for one in urgent[:10]:
         print(f"- {one.id} in {one.software} {one.version}")
+    if made.trail:
+        t = LABELS["en"]
+        print(f"The claim: {t['claim_status'][made.trail.status]}")
+        if first := made.trail.first:
+            print(f"Earliest text found: {first.source}, {first.when.replace('T', ' ')}")
+    for rival in made.rivals:
+        print(
+            f"{rival.name}: {len(rival.current)} prices, {len(rival.price_news)} changed. "
+            f"{len(rival.jobs)} open jobs, {len(rival.opened)} new. "
+            f"{len(rival.launches)} announcements"
+        )
     if made.cost:
         print(f"Cost: ${made.cost:.2f}")
     if args.pdf and not make_pdf(folder):
@@ -193,6 +208,13 @@ def software(text: str) -> list[Software]:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
+def companies(text: str) -> list[competitors.Company]:
+    try:
+        return competitors.parse(Path(text).read_text(encoding="utf-8"))
+    except (ValueError, OSError) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def hours(text: str) -> int:
     try:
         return interval(text)
@@ -210,6 +232,12 @@ def add_task_options(one: argparse.ArgumentParser) -> None:
     one.add_argument("task", nargs="?", default="", help="what you want to know, in your own words")
     one.add_argument(
         "--software", type=software, default=[], help="a file that lists your software"
+    )
+    one.add_argument(
+        "--claim", action="store_true", help="the task is a claim: trace who said it first"
+    )
+    one.add_argument(
+        "--competitors", type=companies, default=[], help="a file that lists companies to compare"
     )
     one.add_argument("--language", choices=["en", "he"], default="en")
     one.add_argument("--days", type=days, default=30, help="how far back to look (default 30)")

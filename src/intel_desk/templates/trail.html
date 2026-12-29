@@ -1,0 +1,29 @@
+{# Where a claim started and how it spread. #}
+{% macro when(a) %}<bdi dir="ltr">{{ a.when|replace("T", " ") if a.when else "" }}</bdi>{% if not a.when %}{{ t.undated_text }}{% endif %}{% endmacro %}
+{% macro named_link(a) %}<a href="{{ link(a.url) }}" rel="noopener noreferrer nofollow"><bdi>{{ a.source }}</bdi></a>{% endmacro %}
+{% macro trail() %}
+{% if r.trail %}
+{% set c = r.trail %}
+<h2>{{ t.trail }}</h2>
+<p class="statement">{{ t.claim }}: “<bdi>{{ c.claim }}</bdi>”</p>
+<p><span class="major">{{ t.claim_status[c.status] }}</span>{% if c.changed %} · {{ t.status_before.format(status=t.claim_status[c.before]) }}{% endif %}</p>
+<p>{{ t.claim_meaning[c.status] }}</p>
+{% if c.appearances %}
+<dl>
+  <dt>{{ t.first_seen }}</dt><dd>{% if c.first %}{{ named_link(c.first) }}, {{ when(c.first) }}{% if c.earlier %} · {{ t.earlier_found }}{% endif %}{% else %}{{ t.no_dates }}{% endif %}</dd>
+  {% if c.status != "not_assessed" %}<dt>{{ t.own_sources }}</dt><dd>{{ c.own|length }}</dd>
+  <dt>{{ t.repeated_by }}</dt><dd>{{ c.repeats }}</dd>{% endif %}
+  {% if c.outside %}<dt>{{ t.leads_to }}</dt><dd><bdi>{{ c.outside[:5]|join(", ") }}</bdi></dd>{% endif %}
+</dl>
+<p class="small">{{ t.first_note }}{% if c.undated %} {{ t.undated_note.format(n=c.undated) }}{% endif %}</p>
+<h3>{{ t.spread }}</h3>
+<table><tr><th>{{ t.date }}</th><th>{{ t.source }}</th><th>{{ t.what_it_does }}</th></tr>
+{% for depth, a in c.tree[:40] if not is_update or a in c.news or a == c.first %}
+<tr><td>{{ when(a) }}{% if a.when_from_text %}<br><span class="small">{{ t.from_text }}</span>{% endif %}{% if a.archived %}<br><span class="small">{{ t.archived.format(date=a.archived) }}</span>{% endif %}</td><td style="padding-inline-start: {{ [depth, 5]|min * 18 }}px">{% if depth %}↳ {% endif %}{{ named_link(a) }}{% if a.via %}<br><span class="small">{{ t.via[a.via] }}</span>{% elif a.outside %}<br><span class="small">{{ t.names_source.format(name=a.outside) }}</span>{% endif %}</td><td>{% if a.new %}<span class="major">{{ t.news.new }}</span> · {% endif %}<b>{{ t.stances[a.stance] }}</b>{% if a.official %}, {{ t.official }}{% elif a.basis == "own" and a.stance == "support" %}, {{ t.own_basis }}{% endif %}{% if a.hedged and a.stance == "support" %}, {{ t.hedged }}{% endif %}{% if a.quote %}<br>“<bdi>{{ a.quote }}</bdi>”{% endif %}{% if a.difference %}<br><span class="small">{{ t.difference }}: <bdi>{{ a.difference }}</bdi></span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+{% if c.tree|length > 40 %}<p class="small">{{ t.more_trail.format(n=c.tree|length - 40) }}</p>{% endif %}
+{% if c.status != "not_assessed" %}<p class="small">{{ t.trail_note }}</p>{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}

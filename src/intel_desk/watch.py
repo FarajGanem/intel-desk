@@ -16,9 +16,11 @@ from pathlib import Path
 
 from . import alerts
 from .analyst import MAX_CHARS, ScopeError
+from .competitors import Company
 from .labels import LABELS
 from .models import Finding, Item, Picture, Plan, Report, Task, Update
 from .pipeline import Desk, Memory, RunError, State, new_folder
+from .rumours import remember
 from .software import Software
 
 log = logging.getLogger(__name__)
@@ -70,7 +72,11 @@ class Watch:
         raw = data["task"]
         lists = ("keywords", "urls", "channels", "groups")
         software = tuple(Software(**one) for one in raw.get("software", []))
-        task = Task(**(raw | {key: tuple(raw[key]) for key in lists} | {"software": software}))
+        companies = tuple(
+            Company(c["name"], c["site"], tuple(c["pages"])) for c in raw.get("companies", [])
+        )
+        more = {"software": software, "companies": companies}
+        task = Task(**(raw | {key: tuple(raw[key]) for key in lists} | more))
         picture = data["picture"]
         if picture:
             items = [Item.from_json(i) for i in picture["items"]]
@@ -289,7 +295,7 @@ class Watches:
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)  # The history keeps the reason.
             raise
-        count = len(update.changes) + len(update.threats.vulnerabilities)
+        count = update.count
         entry |= {"changes": count, "items": len(update.new_items)}
         if not count:  # A quiet check leaves a line in the history and nothing else.
             shutil.rmtree(folder, ignore_errors=True)
@@ -300,7 +306,7 @@ class Watches:
         else:
             last = [watch.picture.last_item, *(i.number for i in update.items)]
             watch.picture.last_item = max(last)
-        told = len(alerts.worth_telling(update)) + len(alerts.urgent(update))
+        told = alerts.count(update)
         entry["alerts"] = told
         if told:
             self._queue(watch, alerts.message(watch.title, update))
@@ -321,6 +327,8 @@ class Watches:
         watch.memory = Memory()
         watch.memory.add(report.collected, report.items, report.plan, watch.task.urls)
         watch.memory.add_vulnerabilities(report.threats.vulnerabilities)
+        watch.memory.add_rivals(report.rivals)
+        watch.memory.trail = remember(report.trail) if report.trail else {}
         entry |= {"items": len(report.items), "changes": len(report.findings)}
         t = LABELS[watch.task.language]
         text = t["watch_started"].format(n=len(report.findings))

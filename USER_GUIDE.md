@@ -25,6 +25,8 @@ intel-desk report "How are ransomware groups getting into hospitals in Europe?" 
 | `--days 60` | Look back up to 365 days. The default is 30 |
 | `--language he` | Write the report in Hebrew |
 | `--software list.txt` | Check a list of software. See below |
+| `--competitors list.txt` | Compare companies. See below |
+| `--claim` | Treat the task as a claim and trace it. See below |
 | `--keywords "ransomware,NHS"` | Add words that a relevant text would contain |
 | `--url https://...` | Include a page. Can be repeated |
 | `--channel name` | Read a public Telegram channel. Can be repeated |
@@ -115,6 +117,58 @@ Reports on other digital threats have the last two as well, when a finding suppo
 
 **The report shows your weak points.** It is marked TLP:AMBER, which means: share it only with people who need it.
 
+## Compare competitors
+
+Write one company per line: name and website. If the program does not find a page, add its address at the end of the line.
+
+```text
+Mixpanel, mixpanel.com
+PostHog, posthog.com, jobs.ashbyhq.com/posthog
+```
+
+Then run `intel-desk report --competitors list.txt`, or open **Compare competitors** on the page and paste the list. Up to 10 companies. You can leave the task empty to ask what they are doing and where they are heading.
+
+| In the report | Meaning |
+|---|---|
+| Price | An amount that the pricing page shows, with the quote. Prices that appear only after moving a slider or signing in are missing |
+| On request | The page says to contact sales |
+| Price change | Compared with the last check. In a first report, with the copy that the Internet Archive saved before the period, if there is one |
+| New jobs | Opened since the last check. In a first report, opened during the period, if the job board gives a date |
+| Announcements | From the company's own feed, in its own words. Nobody checked the claims in them |
+| – | Nothing was found, or it could not be read. "What could not be read" gives the reason |
+
+- **Read the quote next to a price.** Plans that start at $0 and charge by use are cheap only on paper.
+- **An open job is a plan, not a hire.** One role can be listed in several cities, and some jobs are never filled.
+- **Job boards** of Greenhouse, Lever, Ashby and SmartRecruiters can be read. Others are reported as not found.
+- `prices.csv` and `jobs.csv` have the full lists for Excel.
+- With `watch add --competitors list.txt` you hear about a changed price, a clear shift in hiring or a new announcement. One or two jobs more or less are not reported, unless one is in a new department.
+
+## Trace a claim
+
+Write the claim as one plain sentence, without "is it true that". Choose **Claim to trace** on the page, or add `--claim`:
+
+```bash
+intel-desk report --claim "Company X is about to buy company Y" --days 60 --channel some_channel
+```
+
+Look back further than usual, because a claim is often older than the first article about it. Telegram channels help most when you name them: the program searches the whole history of each channel, not only the chosen period.
+
+| Status | Meaning |
+|---|---|
+| Confirmed by the party concerned | The company, person or authority concerned says so from its own knowledge |
+| Denied by the party concerned | It says that the claim is false. That is not proof |
+| Disputed | Some state it, and others reject it or the party concerned doubts it |
+| Several independent sources say so | At least two publishers say that they know it for themselves, one of them rated A or B in `sources.toml` |
+| Not confirmed | None of the above, however many sites repeat it |
+
+- **Earliest text found** is not always the first. Deleted posts, closed groups and sites that were not searched can be older.
+- **Named as the source, but not found** is the best place to continue by hand.
+- **Date given in the text** means that the page itself had no date. It can be the date of a later change, so it is not used to decide who was first.
+- `spread.csv` has every text with its date, its stance and the text it came from.
+- With `watch add --claim`, more repeats of the same are not reported. A denial, a new independent source, an earlier text or a new status is.
+
+Do not use it on rumours about private people. Such tasks are declined.
+
 ## What you get
 
 Each report has its own folder under `output`:
@@ -183,9 +237,10 @@ A quote proves that the source said it. It does not prove that it is true.
 
 - With a key, the task and up to 40 collected texts go to OpenRouter and the provider of the model. Do not include secrets in a task.
 - A software list goes out in parts. Product names go to NVD without versions. Names and versions of packages go to OSV. The model gets names without versions.
+- With a list of competitors, the text of their pricing pages goes to the model too, and the addresses of these pages go to the Internet Archive.
 - Research leaves traces: the sites you read see your internet address.
 - Follow the law and the terms of the sites you use. Laws on personal data also apply to public information.
-- A report makes four model requests, and five when it is about digital threats. In our tests that cost about $0.60 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
+- A report makes four model requests, and five when it is about digital threats. Competitors add one small request per company, and a claim adds one. In our tests a report cost $0.59 to $0.74 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
 - A cheaper model can be set with `INTEL_MODEL`. It must support structured outputs.
 
 ## Troubleshooting
@@ -199,6 +254,7 @@ A quote proves that the source said it. It does not prove that it is true.
 | `the watches used their budget` | Raise `INTEL_WATCH_BUDGET`, or wait for the next month |
 | `the bot may not write to this chat` | Open your bot in Telegram and press Start |
 | `Similar names: ...` | The product was not found. Use one of these names if it is yours |
+| `no job board was found` | Open the company's careers page, click a job, and add the address of the job board to the list |
 | `NVD` did not answer | It limits how often one address may ask. Run the report again after a few minutes |
 | `not signed in` | Run `intel-desk telegram-login` |
 | "Nothing that fits the task was found" | Add `--keywords`, look further back or add sources |
