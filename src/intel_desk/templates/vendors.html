@@ -1,0 +1,14 @@
+{# Public records on a company. In an update, only what is new. #}
+{% macro vendors() %}
+{% for c in r.checks %}
+{% if loop.first %}<h2>{{ t.vendors }}</h2>{% endif %}
+<h3><bdi>{{ c.vendor.name }}</bdi>{% if not is_update %}: {% if c.level in ("stop", "high") %}<span class="major">{{ t.vendor_levels[c.level] }}</span>{% else %}{{ t.vendor_levels[c.level] }}{% endif %}{% endif %}</h3>
+<table>
+{% for x in (c.news if is_update else c.records) %}<tr><td>{% if x.level in ("stop", "high") %}<span class="major">{{ t.vendor_marks[x.level] }}</span>{% else %}{{ t.vendor_marks[x.level] }}{% endif %}</td><td>{{ t.vendor_areas[x.area] }}</td><td>{{ fact(x) }} <a href="{{ link(x.url) }}" rel="noopener noreferrer nofollow">{{ t.source }}</a></td></tr>
+{% endfor %}
+{% if not is_update %}{% for area, reason in c.unchecked.items() %}<tr><td>{{ t.vendor_not_checked }}</td><td>{{ t.vendor_areas[area] }}</td><td class="small">{{ t.vendor_unchecked[reason] }}</td></tr>
+{% endfor %}{% endif %}
+</table>
+{% if loop.last %}<p class="small">{{ t.vendors_note }}</p>{% endif %}
+{% endfor %}
+{% endmacro %}

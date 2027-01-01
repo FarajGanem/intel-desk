@@ -24,6 +24,7 @@
 
 {% endif %}
 {% include "trail.md" %}
+{% include "vendors.md" %}
 {% include "rivals.md" %}
 {% include "lookalikes.md" %}
 {% include "network.md" %}

@@ -15,6 +15,7 @@
 {% from "rivals.html" import rivals with context %}
 {% from "network.html" import network with context %}
 {% from "trail.html" import trail with context %}
+{% from "vendors.html" import vendors with context %}
 {% from "lookalikes.html" import lookalikes with context %}
 {% macro bullets(title, entries) %}{% if entries %}<h2>{{ title }}</h2><ul>{% for entry in entries %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}{% endmacro %}
 <article>
@@ -39,6 +40,7 @@
 </ul>
 {% endif %}
 {{ trail() }}
+{{ vendors() }}
 {{ rivals() }}
 {{ lookalikes() }}
 {{ vulnerabilities() }}

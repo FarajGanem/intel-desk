@@ -11,6 +11,7 @@ import httpx
 from .labels import LABELS
 from .models import Change, Update
 from .threats import defang
+from .vendors import sentence
 from .vulnerabilities import Vulnerability
 
 MAX_MESSAGE = 4000  # Telegram allows 4096 characters
@@ -87,6 +88,7 @@ def count(update: Update) -> int:
         + (update.trail.news_count if update.trail else 0)
         + sum(rival.news_count for rival in update.rivals)
         + sum(len(one.news) for one in update.impersonation)
+        + sum(len(one.news) for one in update.checks)
     )
 
 
@@ -143,6 +145,16 @@ def _rival_lines(update: Update, t: dict) -> list[str]:
     return prices + others
 
 
+def _vendor_lines(update: Update, t: dict) -> list[str]:
+    lines = []
+    for check in update.checks:
+        for record in check.news:
+            mark = "🔴 " if record.level in {"stop", "high"} else ""
+            text = f"{mark}<b>{safe(check.vendor.name, 80)}: {t['vendor_areas'][record.area]}</b>"
+            lines.append(f"{text}\n{_link(record.url, sentence(record, t), 300)}")
+    return lines
+
+
 def _lookalike_lines(update: Update, t: dict) -> list[str]:
     """Disarmed, because Telegram turns every domain into a link."""
     lines = []
@@ -172,7 +184,7 @@ def message(title: str, update: Update) -> str:
         if one.fixed:
             text += f". {t['fixed']}: {safe(one.fixed, 40)}"
         shown += 1
-    kinds = (_trail_lines, _lookalike_lines, _rival_lines)
+    kinds = (_trail_lines, _vendor_lines, _lookalike_lines, _rival_lines)
     records = [line for lines in kinds for line in lines(update, t)[:MAX_CHANGES]]
     for line in records:
         if len(text) + len(line) > MAX_MESSAGE - 100:

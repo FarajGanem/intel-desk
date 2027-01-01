@@ -22,6 +22,7 @@ from .models import Report, Update
 from .relations import COLOURS, svg
 from .rumours import Trail
 from .threats import attack, defang, navigator, stix
+from .vendors import sentence
 from .vulnerabilities import URGENCY, by_product
 
 MAX_ROWS = 25  # vulnerabilities on the page. The table for Excel has all of them.
@@ -44,6 +45,7 @@ LOOKALIKE_COLUMNS = (
 CONNECTION_COLUMNS = (
     "number source source_kind relation target target_kind stance publishers quote url"
 )
+VENDOR_COLUMNS = "company domain area kind level date text url"
 JOB_COLUMNS = "company title department location opened news url"
 TEMPLATES = Path(__file__).parent / "templates"
 COLUMNS = "number source title url published collected reliability repeats sha256"
@@ -83,6 +85,7 @@ def _view(report: Report | Update) -> dict:
             attack()["tactics"][key] for key in attack()["techniques"][number][1]
         ),
         "defang": defang,
+        "fact": lambda record: sentence(record, labels),
         "picture": lambda: Markup(svg(report.network, labels["entity_kinds"], labels["network"])),
         "colours": COLOURS,
         "percentage": _percentage,
@@ -162,6 +165,8 @@ def save(report: Report | Update, folder: Path) -> list[Path]:
         made.append(_save_lookalikes(report.impersonation, folder / "lookalikes.csv"))
     if isinstance(report, Report) and report.network and report.network.relations:
         made += _save_network(report, folder)
+    if report.checks:
+        made.append(_save_vendors(report, folder / "vendors.csv"))
     if report.rivals:
         made += _save_rivals(report.rivals, folder)
     if report.threats.vulnerabilities:
@@ -238,6 +243,21 @@ def _save_network(report: Report, folder: Path) -> list[Path]:
                 row = [r.number, *ends, r.stance, r.publishers, q.text, items[q.item].url]
                 writer.writerow(map(_cell, row))
     return [picture, table]
+
+
+def _save_vendors(report: Report | Update, path: Path) -> Path:
+    t = LABELS[report.task.language]
+    with path.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(VENDOR_COLUMNS.split())
+        for check in report.checks:
+            for r in check.records:
+                row = [check.vendor.name, check.vendor.domain, r.area, r.kind, r.level, r.date]
+                writer.writerow(map(_cell, [*row, sentence(r, t), r.url]))
+            for area, reason in check.unchecked.items():
+                row = [check.vendor.name, check.vendor.domain, area, "not_checked", "", ""]
+                writer.writerow(map(_cell, [*row, t["vendor_unchecked"][reason], ""]))
+    return path
 
 
 def _save_trail(trail: Trail, path: Path) -> Path:

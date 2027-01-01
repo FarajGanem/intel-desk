@@ -27,6 +27,8 @@ intel-desk report "How are ransomware groups getting into hospitals in Europe?" 
 | `--software list.txt` | Check a list of software. See below |
 | `--competitors list.txt` | Compare companies. See below |
 | `--lookalikes list.txt` | Find domains that imitate yours. See below |
+| `--vendors list.txt` | Check companies you buy from. See below |
+| `--map` | Draw who is connected to whom. See below |
 | `--claim` | Treat the task as a claim and trace it. See below |
 | `--keywords "ransomware,NHS"` | Add words that a relevant text would contain |
 | `--url https://...` | Include a page. Can be repeated |
@@ -168,6 +170,36 @@ Then run `intel-desk report --competitors list.txt`, or open **Compare competito
 - `prices.csv` and `jobs.csv` have the full lists for Excel.
 - With `watch add --competitors list.txt` you hear about a changed price, a clear shift in hiring or a new announcement. One or two jobs more or less are not reported, unless one is in a new department.
 
+## Check a vendor
+
+Write one line per company: name and website. Two numbers make the check more exact, and both are optional:
+
+```text
+Example, example.com
+Other, other.com, 549300N8J06I8MRHU620, 1660134
+```
+
+- **LEI**, 20 characters, identifies the legal entity. Search for it at [search.gleif.org](https://search.gleif.org). You need it when several companies have the same name.
+- **CIK**, up to 10 digits, exists only for companies that report to the US stock market authority. Search for it at [sec.gov](https://www.sec.gov/search-filings/cik-lookup).
+
+Then run `intel-desk report --vendors list.txt`, or open **Check a vendor** on the page. Up to 10 companies. The records take less than a minute and need no key. With a key, the report also covers news, lawsuits and regulators.
+
+| Level | Meaning |
+|---|---|
+| Stop and clarify | On the US sanctions list, inactive in the register, or bankrupt |
+| Ask before you sign | In the last two years: a verified breach, or a report to investors about a cyber incident, a problem with the listing or unreliable accounts |
+| Small points to clarify | An older or unverified breach, exploited flaws in its products, a new auditor, a lapsed entry in the register, no rule against forged mail, or no contact for security reports |
+| No warning sign in the records | Nothing of the above in the records that could be read |
+| Unclear | The register, the sanctions list or the breach data is missing |
+
+- **A level is a reason to ask, not a verdict.** Send the company the line and its source, and ask what it did about it.
+- **Sanctions are compared by name.** An entry can belong to another company with the same name. A company can also be owned by someone on the list, and this is not checked. Only the US list is used, so check those of the EU and the UK separately.
+- **Large makers of software always have exploited flaws.** What matters is how fast they fix them.
+- **Court registers are not searched.** Lawsuits appear only if the news or a website mentions them.
+- `vendors.csv` has every record with its source.
+
+To be told about changes, use the same option with `intel-desk watch add`.
+
 ## Trace a claim
 
 Write the claim as one plain sentence, without "is it true that". Choose **Claim to trace** on the page, or add `--claim`:
@@ -193,6 +225,18 @@ Look back further than usual, because a claim is often older than the first arti
 - With `watch add --claim`, more repeats of the same are not reported. A denial, a new independent source, an earlier text or a new status is.
 
 Do not use it on rumours about private people. Such tasks are declined.
+
+## See who is connected to whom
+
+Add `--map` to any report, or choose **Map of connections** on the page. It needs a key.
+
+- **Start from the number on a line** and find it in the table below the map. There you see the quote and its source.
+- **Dashed** means suspected or claimed, **dotted** means denied, and a **thicker** line has more independent sources.
+- **No line does not mean no connection.** The map only shows what one sentence in the findings says about both sides.
+- Up to 24 names and 40 connections are shown. With more, the names with the most connections stay.
+- `map.svg` opens in a browser or a drawing program, and `connections.csv` in Excel.
+
+In our test the map added $0.21 to the cost of a report.
 
 ## What you get
 
@@ -263,10 +307,11 @@ A quote proves that the source said it. It does not prove that it is true.
 - With a key, the task and up to 40 collected texts go to OpenRouter and the provider of the model. Do not include secrets in a task.
 - A software list goes out in parts. Product names go to NVD without versions. Names and versions of packages go to OSV. The model gets names without versions.
 - For similar domains, the names go to Google's public DNS, to domain registries and to crt.sh. The program opens the front page of each domain that exists, so its owner can see your internet address.
+- For a vendor check, the names go to the company register GLEIF, and the domains to Have I Been Pwned and Google's public DNS. The program opens one small file on each company's own site. Sanctions are compared on your computer.
 - With a list of competitors, the text of their pricing pages goes to the model too, and the addresses of these pages go to the Internet Archive.
 - Research leaves traces: the sites you read see your internet address.
 - Follow the law and the terms of the sites you use. Laws on personal data also apply to public information.
-- A report makes four model requests, and five when it is about digital threats. Competitors add one small request per company, and a claim adds one. In our tests a report cost $0.59 to $0.74 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
+- A report makes four model requests, and five when it is about digital threats. Competitors add one small request per company, a claim adds one, and a map adds two. In our tests a report cost $0.59 to $0.74 with Claude Opus 5.6. `INTEL_MAX_COST` stops new requests once a report has cost that much. The request that crosses the limit is still paid for, so set a limit at OpenRouter too.
 - A cheaper model can be set with `INTEL_MODEL`. It must support structured outputs.
 
 ## Troubleshooting

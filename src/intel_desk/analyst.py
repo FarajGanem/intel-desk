@@ -262,7 +262,10 @@ So ask what these add up to: where each company is heading, what customers, part
 say, and what is behind the changes. Put the company names into the keywords and searches.
 If the task lists brands, a separate lookup already lists domains that resemble theirs. So ask who
 abuses these names in phishing, fake shops, fake apps or fake job offers, how it works, and what the
-brand and defenders say. Put the brand names into the keywords and searches."""
+brand and defenders say. Put the brand names into the keywords and searches.
+If the task lists vendors, a separate lookup already checks registers, a sanctions list and known
+breaches. So ask what these do not show: security incidents and how the company handled them,
+lawsuits and fines, financial trouble or a sale, and outages that hurt customers."""
 
 ASSESS_PROMPT = """You are an intelligence analyst. Today is {today}. Answer the numbered questions
 using only the evidence items you are given. Write in {language}, in short, neutral sentences.
@@ -496,6 +499,8 @@ class Analyst:
             content += "\n\nCompanies: " + ", ".join(f"{c.name} ({c.site})" for c in task.companies)
         if task.brands:
             content += "\n\nBrands: " + ", ".join(f"{b.name} ({b.domain})" for b in task.brands)
+        if task.vendors:
+            content += "\n\nVendors: " + ", ".join(f"{v.name} ({v.domain})" for v in task.vendors)
         answer = self.llm.ask(self._fill(PLAN_PROMPT, task), content, PlanAnswer)
         if answer.scope != "ok":
             raise ScopeError(answer.scope_reason or "This task is outside what the program does.")

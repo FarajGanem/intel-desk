@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import alerts, competitors, lookalikes
+from . import alerts, competitors, lookalikes, vendors
 from .analyst import Analyst, OfflineAnalyst
 from .config import ConfigError, load_env_file, load_sources
 from .labels import LABELS
@@ -52,10 +52,11 @@ def make_task(args) -> Task:
     text = args.task.strip() or default_task(args.software, args.language)
     text = text or competitors.default_task(args.competitors, args.language)
     text = text or lookalikes.default_task(args.lookalikes, args.language)
+    text = text or vendors.default_task(args.vendors, args.language)
     if not text:
         sys.exit(
-            "Write what you want to know, or give a list with --software, --competitors or "
-            "--lookalikes"
+            "Write what you want to know, or give a list with --software, --competitors, "
+            "--lookalikes or --vendors"
         )
     return Task(
         text,
@@ -72,6 +73,7 @@ def make_task(args) -> Task:
         args.claim,
         tuple(args.lookalikes),
         args.map,
+        tuple(args.vendors),
     )
 
 
@@ -104,6 +106,8 @@ def report(args) -> None:
             f"{len(rival.jobs)} open jobs, {len(rival.opened)} new. "
             f"{len(rival.launches)} announcements"
         )
+    for check in made.checks:
+        print(f"{check.vendor.name}: {LABELS['en']['vendor_levels'][check.level]}")
     for fakes in made.impersonation:
         counts = ", ".join(f"{len(fakes.at(name))} {name}" for name in lookalikes.LEVELS[::-1])
         print(f"{fakes.brand.domain}: {len(fakes.found)} similar domains exist ({counts})")
@@ -231,6 +235,13 @@ def brands(text: str) -> list[lookalikes.Brand]:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
+def vendor_list(text: str) -> list[vendors.Vendor]:
+    try:
+        return vendors.parse(Path(text).read_text(encoding="utf-8"))
+    except (ValueError, OSError) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def hours(text: str) -> int:
     try:
         return interval(text)
@@ -260,6 +271,9 @@ def add_task_options(one: argparse.ArgumentParser) -> None:
         type=brands,
         default=[],
         help="a file that lists your domains, to find others that resemble them",
+    )
+    one.add_argument(
+        "--vendors", type=vendor_list, default=[], help="a file that lists companies to check"
     )
     one.add_argument("--map", action="store_true", help="draw who is connected to whom")
     one.add_argument("--language", choices=["en", "he"], default="en")

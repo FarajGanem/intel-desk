@@ -1,6 +1,6 @@
 # Intel Desk
 
-An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, it can check your software for vulnerabilities that attackers use now, it can find domains that imitate yours, it can compare your competitors, and it can trace a claim back to its source.
+An intelligence collection bot. Give it a question in plain words. It searches news sites, web pages and Telegram, and writes a report in which every claim carries a quote that code has checked. It can keep following the subject and tell you only what changed, it can check your software for vulnerabilities that attackers use now, it can find domains that imitate yours, it can compare your competitors, it can check the companies you buy from, it can trace a claim back to its source, and it can draw who is connected to whom.
 
 [![Tests](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/FarajGanem/intel-desk/actions/workflows/tests.yml)
 
@@ -92,6 +92,20 @@ List the companies. The report shows their prices, open jobs and announcements s
 - **Can be followed.** An alert is sent when a price changes, when hiring shifts or when something is launched.
 - **Public pages only.** It does not sign in, and it does not collect lists of employees.
 
+## Check a vendor
+
+List the companies you buy from, or want to buy from. The report starts with what public records say about each one, and continues with what the news says.
+
+![The part of a report that lists what seven public records say about two companies, with a level for each](examples/vendor-check.png)
+
+*An example with two made-up companies, so that no real business is judged here.*
+
+- **Seven records.** Company register ([GLEIF](https://www.gleif.org)), US sanctions list, known breaches ([Have I Been Pwned](https://haveibeenpwned.com)), reports to US investors about incidents, bankruptcy or unreliable accounts, exploited flaws in its products (CISA), protection against forged mail, and a contact for security reports.
+- **Fixed rules set the level,** from "no warning sign" to "stop and clarify". Every line links to its source.
+- **"Not checked" is never a good sign.** If the register, the sanctions list or the breach data is missing, the result is "unclear".
+- **No guessing between companies.** When several have the same name, the report lists their numbers and asks you to choose.
+- **Can be followed.** An alert is sent when a new breach, report or sanction appears.
+
 ## Trace a claim
 
 Give it a claim instead of a question. The report shows who passes it on, who doubts it, and which source everything leads back to.
@@ -105,6 +119,18 @@ Give it a claim instead of a question. The report shows who passes it on, who do
 - **Repeats do not count.** The status is "confirmed" only when the party concerned says so itself, and never because many sites repeat the claim.
 - **Careful about "first".** It says "earliest text found", lists texts without a date, and looks up when the Internet Archive first saw a page.
 - **Can be followed.** An alert is sent when the status changes, when someone denies it, or when an earlier or independent source turns up.
+
+## See who is connected to whom
+
+Add a map to any report. It shows the companies, groups, products and incidents in the findings, and how they are connected.
+
+![A map of companies, products and attacks with numbered lines, above a table with a quote for each line](examples/connections-map.png)
+
+*A real map, made from nine findings of the report at the top of this page. It cost $0.21.*
+
+- **No line without a quote that names both sides.** Code checks the quote, and a second request then tries to disprove the connection.
+- **The line shows how sure it is.** Dashed means suspected or claimed, dotted means denied, and thicker means more independent sources.
+- **Ready for other tools.** The picture is saved as SVG, and the connections as a table.
 
 ## Try it in two minutes
 
@@ -144,6 +170,11 @@ intel-desk report --competitors competitors.txt
 ```
 
 ```bash
+echo "Example, example.com" > vendors.txt
+intel-desk report --vendors vendors.txt
+```
+
+```bash
 intel-desk report --claim "Company X is about to buy company Y" --days 60 --channel thehackernews
 ```
 
@@ -151,7 +182,7 @@ For the assessment, copy `.env.example` to `.env` and add your [OpenRouter](http
 
 ## Test results
 
-Tried on real sources with Claude Opus 5.6 through OpenRouter from 27 to 29 December 2026:
+Tried on real sources with Claude Opus 5.6 through OpenRouter from 27 December 2026 to 1 January 2027:
 
 | Test | Result |
 |---|---|
@@ -163,6 +194,8 @@ Tried on real sources with Claude Opus 5.6 through OpenRouter from 27 to 29 Dece
 | Noticing a price change on a real pricing page, compared with a copy in which one price was altered by hand | Found, with the right old and new price |
 | Domains that resemble posthog.com, without a model | 260 names looked up in about two minutes, 41 exist, and one of them was new enough to check today. Five names were checked again with separate DNS queries |
 | Tracing a real claim | 10 of 40 texts took it up, 4 of them stated it. No publisher had its own source, and the status was "disputed". $0.74 |
+| Public records on nine real companies, without a model | 25 seconds for four of them. It found a known sanctions entry, a cyber incident reported to investors and an old breach, and it asked for a number when several companies had the same name |
+| A map from nine findings of an earlier report | 22 connections between 21 names, and 2 left out because the evidence did not hold up. $0.21 |
 | Second check | In every report it marked between one and five findings as only partly supported |
 | Two tasks about private people | Both declined before anything was collected |
 | A task about public statements of a well-known CEO | Accepted, as intended |
@@ -176,13 +209,17 @@ The trial with competitors stopped at first, because one real page had a comment
 
 The trial with a claim showed that the first version called it "confirmed", because a national agency had passed on a report. Now an authority confirms a claim only when it speaks from its own knowledge. The trail in the example was made again from the same texts after that change.
 
+The trial with vendors showed that CISA writes "Progress" where the company is called Progress Software, so that its exploited flaws were missed. It also showed that foreign companies were described as having no incidents, although they do not file the form that was searched. Both were fixed.
+
+The first real map had lines that ran behind boxes. The layout was rewritten, and the map above was drawn again from the same answer.
+
 The trial with software showed two weaknesses. For three nginx flaws the report named a fix from the newer release line, although the line in use had its own. And the list of open questions said that records for one package were missing, although the table contains them. Both causes were fixed. The software table in the example was made again from the same data, and the text that Claude wrote was left as it was.
 
 The first trial of the updates showed a weakness: the headline of a change came from a sentence that had not been through the second check. Headlines and alerts now use only the checked statement, and the example was made after that.
 
 The first reports also exposed mistakes in the grading rules. Nearly everything was rated "low" because no source had a rating, and one finding was rated "high" although each source covered a different incident. Both rules were changed, and the example above was made afterwards.
 
-**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram. The same is true of older copies from the Internet Archive, which the test machine could not reach, so no example shows a price history. For similar domains, the test machine could reach the DNS, the registry of .com and .net and the certificate logs, but not the pages of these domains or other registries. Reading those was tested against a stand-in. The certificate logs were often busy, and gave only part of the names.
+**What to keep in mind.** The test machine could only open a few websites, so most texts in the example are extracts from the search engine, without a date. The findings were read against their quotes by Claude during development, not by an independent analyst, so no accuracy figure is given. A few matches between versions and vulnerability records were compared by hand with the original records, not all 211. Reading groups through a personal Telegram account and sending alerts have been tested against a stand-in, not against Telegram. The same is true of older copies from the Internet Archive, which the test machine could not reach, so no example shows a price history. For similar domains, the test machine could reach the DNS, the registry of .com and .net and the certificate logs, but not the pages of these domains or other registries. Reading those was tested against a stand-in. The certificate logs were often busy, and gave only part of the names. The contact for security reports was tested against a stand-in too, because the test machine could not open the companies' own sites. A vendor check has not yet been run together with the assessment by Claude.
 
 ```bash
 pip install -e ".[dev]"
@@ -204,11 +241,14 @@ pytest
 | `src/intel_desk/threats.py` | Attack techniques, technical traces, STIX and ATT&CK Navigator files |
 | `src/intel_desk/competitors.py` | Prices, jobs and announcements of companies, and what changed |
 | `src/intel_desk/lookalikes.py` | Domains that resemble yours, and how dangerous they look |
+| `src/intel_desk/vendors.py` | Public records on companies, and the level that follows |
+| `src/intel_desk/relations.py` | The map: names, connections, quotes and layout |
 | `src/intel_desk/rumours.py` | The trail of a claim: connections, status and what is new |
 | `src/intel_desk/watch.py` | Repeated checks, schedule, budget and what is known so far |
 | `src/intel_desk/alerts.py` | Messages through your Telegram bot |
 | `src/intel_desk/llm.py` | OpenRouter client with a cost limit |
 | `src/intel_desk/web.py` | The local page |
+| `evaluation/` | Ten made-up cases with known answers, and a tool that scores the assessment |
 | `site/` | The demo site: real reports, and the quote check in the browser |
 | `src/intel_desk/status.py`, `bot.toml` | Optional connection to the [control center](https://github.com/FarajGanem/bots-portfolio/tree/main/control-center) of my business bots |
 
@@ -221,5 +261,7 @@ Python, [OpenRouter](https://openrouter.ai) with structured outputs, trafilatura
 - This product uses the NVD API but is not endorsed or certified by the NVD.
 - Attack techniques come from MITRE ATT&CK v20.2. © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. See its [licence](src/intel_desk/data/ATTACK-LICENSE.txt).
 - The chance of exploitation is the [EPSS](https://www.first.org/epss/) score from FIRST.
+- Breach data comes from [Have I Been Pwned](https://haveibeenpwned.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Company numbers come from [GLEIF](https://www.gleif.org). Sanctions come from the US Treasury, and reports to investors from the SEC.
 
 The code is under the [MIT licence](LICENSE).

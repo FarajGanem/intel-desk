@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import competitors, lookalikes
+from . import vendors as records
 from .models import Task
 from .pipeline import Desk, RunError, State, new_folder
 from .software import default_task, parse
@@ -34,6 +35,7 @@ FILES = {
     "jobs.csv": "text/csv",
     "lookalikes.csv": "text/csv",
     "connections.csv": "text/csv",
+    "vendors.csv": "text/csv",
     "map.svg": "image/svg+xml",
     "stix.json": "application/json",
     "attack-layer.json": "application/json",
@@ -153,6 +155,7 @@ def create_app(
         kind: Annotated[Literal["question", "claim"], Form()] = "question",
         companies: Annotated[str, Form(max_length=5000)] = "",
         brands: Annotated[str, Form(max_length=2000)] = "",
+        vendors: Annotated[str, Form(max_length=5000)] = "",
         mapped: Annotated[bool, Form()] = False,
         repeat: Annotated[Literal["", "6h", "1d", "1w"], Form()] = "",
     ):
@@ -169,9 +172,14 @@ def create_app(
             domains = tuple(lookalikes.parse(brands))
         except ValueError as error:
             raise HTTPException(422, f"Domains: {error}") from error
+        try:
+            checked = tuple(records.parse(vendors))
+        except ValueError as error:
+            raise HTTPException(422, f"Vendors: {error}") from error
         task = task.strip() or default_task(listed, language)
         task = task or competitors.default_task(rivals, language)
         task = task or lookalikes.default_task(domains, language)
+        task = task or records.default_task(checked, language)
         if len(task) < 5:
             raise HTTPException(422, "Write what you want to know, or fill in one of the lists")
         job = Task(
@@ -186,6 +194,7 @@ def create_app(
             claim=kind == "claim",
             brands=domains,
             mapped=mapped,
+            vendors=checked,
         )
         if repeat:
             watch = watches.add(job, interval(repeat))

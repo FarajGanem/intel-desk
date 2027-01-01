@@ -23,6 +23,7 @@ from .models import Finding, Item, Picture, Plan, Report, Task, Update
 from .pipeline import Desk, Memory, RunError, State, new_folder
 from .rumours import remember
 from .software import Software
+from .vendors import Vendor
 
 log = logging.getLogger(__name__)
 HOUR = dt.timedelta(hours=1)
@@ -80,6 +81,7 @@ class Watch:
             Brand(b["name"], b["domain"], tuple(b["own"])) for b in raw.get("brands", [])
         )
         more = {"software": software, "companies": companies, "brands": brands}
+        more["vendors"] = tuple(Vendor(**one) for one in raw.get("vendors", []))
         task = Task(**(raw | {key: tuple(raw[key]) for key in lists} | more))
         picture = data["picture"]
         if picture:
@@ -333,6 +335,7 @@ class Watches:
         watch.memory.add_vulnerabilities(report.threats.vulnerabilities)
         watch.memory.add_rivals(report.rivals)
         watch.memory.add_lookalikes(report.impersonation)
+        watch.memory.add_vendors(report.checks)
         watch.memory.trail = remember(report.trail) if report.trail else {}
         entry |= {"items": len(report.items), "changes": len(report.findings)}
         t = LABELS[watch.task.language]

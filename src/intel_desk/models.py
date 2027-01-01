@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .relations import Network
     from .rumours import Trail
     from .software import Software
+    from .vendors import Check, Vendor
     from .vulnerabilities import Vulnerability
 
 
@@ -32,6 +33,7 @@ class Task:
     claim: bool = False  # the text is a claim that has to be traced, not a question
     brands: tuple[Brand, ...] = ()  # your domains, to look for others that resemble them
     mapped: bool = False  # draw a map of who is connected to whom
+    vendors: tuple[Vendor, ...] = ()  # companies whose public records are checked
     after: dt.datetime | None = None  # a repeated check looks back only to the one before it
 
     @property
@@ -184,6 +186,7 @@ class Report:
     rivals: list[Rival] = field(default_factory=list)
     trail: Trail | None = None
     impersonation: list[Impersonation] = field(default_factory=list)
+    checks: list[Check] = field(default_factory=list)
 
     @property
     def assessed(self) -> bool:
@@ -235,6 +238,7 @@ class Update:
     rivals: list[Rival] = field(default_factory=list)
     trail: Trail | None = None
     impersonation: list[Impersonation] = field(default_factory=list)
+    checks: list[Check] = field(default_factory=list)
 
     @property
     def assessed(self) -> bool:
@@ -246,6 +250,7 @@ class Update:
         records = len(self.threats.vulnerabilities) + sum(r.news_count for r in self.rivals)
         records += self.trail.news_count if self.trail else 0
         records += sum(len(one.news) for one in self.impersonation)
+        records += sum(len(one.news) for one in self.checks)
         return len(self.changes) + records
 
     @property

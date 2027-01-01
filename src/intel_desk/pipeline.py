@@ -11,11 +11,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from . import competitors, lookalikes, rumours
+from . import competitors, lookalikes, rumours, vendors
 from .analyst import Analyst, OfflineAnalyst, ScopeError
 from .collect import telegram_account, telegram_public, web
 from .config import Source, Sources
 from .evidence import added_text, hits, mark_copies, redact, select
+from .labels import LABELS
 from .llm import LLMError
 from .models import Item, Picture, Plan, Report, Task, Update
 from .net import Fetcher, FetchError, clean
@@ -45,6 +46,13 @@ class Memory:
     trail: dict = field(default_factory=dict)  # what is known about a claim
 
     lookalikes: dict[str, dict] = field(default_factory=dict)  # level by name, for each domain
+
+    vendors: dict[str, dict] = field(default_factory=dict)  # records by domain
+
+    def add_vendors(self, found: list[vendors.Check]) -> None:
+        for one in found:
+            known = self.vendors.get(one.vendor.domain, {})
+            self.vendors[one.vendor.domain] = vendors.remember(one, known)
 
     def add_lookalikes(self, found: list[lookalikes.Impersonation]) -> None:
         for one in found:
@@ -197,7 +205,9 @@ class Desk:
         found = self._vulnerabilities(task, limits, state)
         rivals = self._rivals(task, limits, state)
         fakes = self._lookalikes(task, limits, state)
+        checks = self._vendors(task, limits, state)
         raw = as_items(found) + competitors.as_items(rivals) + lookalikes.as_items(fakes)
+        raw += vendors.as_items(checks, LABELS[task.language])
         raw += self._collect(task, plan, limits, state)
         items = select(raw, task, plan.keywords, needed=plan.needed)
         state.step(f"Collected {len(raw)} items, kept {len(items)} that fit the task")
@@ -212,6 +222,7 @@ class Desk:
         report.threats.vulnerabilities = found
         report.rivals = rivals
         report.impersonation = fakes
+        report.checks = checks
         if plan.cyber:
             state.step("Listing techniques and technical traces")
             # Of all the texts that were collected, only those behind a finding are on the subject.
@@ -242,8 +253,11 @@ class Desk:
         fakes = self._lookalikes(task, limits, state, memory.lookalikes)
         raw = as_items(news) + competitors.as_items(rivals, update=True)
         raw += lookalikes.as_items(fakes, update=True)
+        checks = self._vendors(task, limits, state, memory.vendors)
+        raw += vendors.as_items(checks, LABELS[task.language], update=True)
         raw += self._collect(task, plan, limits, state)
         looked = any(r.price_page or r.board for r in rivals) or any(f.complete for f in fakes)
+        looked = looked or any(check.records for check in checks)
         if not raw and not found and not looked:
             raise RunError("no source could be read: " + "; ".join(limits[:3]))
         known = list(picture.items.values())
@@ -261,6 +275,7 @@ class Desk:
         update.threats.vulnerabilities = news
         update.rivals = [rival for rival in rivals if rival.news_count]
         update.impersonation = [one for one in fakes if one.news]
+        update.checks = [one for one in checks if one.news]
         if plan.cyber and update.changes:
             state.step("Listing techniques and technical traces")
             self.analyst.link(update, [c.finding for c in update.changes if c.kind != "passage"])
@@ -268,6 +283,7 @@ class Desk:
         memory.add_vulnerabilities(found)
         memory.add_rivals(rivals)
         memory.add_lookalikes(fakes)
+        memory.add_vendors(checks)
         if update.trail:
             memory.trail = rumours.remember(update.trail)
         update.cost = self.analyst.cost
@@ -356,6 +372,13 @@ class Desk:
             return []
         lookup = lookalikes.Lookup(self.fetcher, task.since, limits, state.step)
         return lookup.find(list(task.brands), known)
+
+    def _vendors(
+        self, task: Task, limits: list[str], state: State, known: dict | None = None
+    ) -> list[vendors.Check]:
+        if not task.vendors:
+            return []
+        return vendors.Lookup(self.fetcher, limits, state.step).find(list(task.vendors), known)
 
     def _collect(self, task: Task, plan: Plan, limits: list[str], state: State) -> list[Item]:
         items: list[Item] = []

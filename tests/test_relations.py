@@ -75,12 +75,27 @@ def test_the_map_has_room_for_everything():
     assert len(network.entities) <= relations.MAX_ENTITIES
     boxes = [(e.x, e.y, *box(e)) for e in network.entities]
     for i, (x, y, w, h) in enumerate(boxes):
-        assert w / 2 <= x <= relations.WIDTH - w / 2 and h / 2 <= y <= relations.HEIGHT - h / 2
+        assert w / 2 <= x <= relations.WIDTH - w / 2 and y >= h / 2
         for x2, y2, w2, h2 in boxes[i + 1 :]:
             assert abs(x - x2) >= (w + w2) / 2 or abs(y - y2) >= (h + h2) / 2
     assert [r.number for r in network.relations] == list(range(1, len(network.relations) + 1))
     again = build(names, raw, items)
     assert [(e.x, e.y) for e in again.entities] == [(e.x, e.y) for e in network.entities]
+
+
+def test_no_line_runs_behind_another_box():
+    hub = ["Hub"] + [f"Name {n}" for n in range(5)]
+    text = " ".join([*hub, "Far", "Away"])
+    names = [{"name": n, "kind": "software", "also": []} for n in [*hub, "Far", "Away"]]
+    raw = [link("Hub", name, "affects", 1, text) for name in hub[1:]]
+    raw.append(link("Far", "Away", "owns", 1, text))
+    network = build(names, raw, {1: make_item(1, text)})
+    at = {e.name: (e.x, e.y) for e in network.entities}
+    for relation in network.relations:
+        ends = relation.source, relation.target
+        for e in network.entities:
+            if e.name not in ends:
+                assert not relations._hits(at[ends[0]], at[ends[1]], at[e.name], box(e))
 
 
 def test_the_picture_is_safe_and_complete():

@@ -199,6 +199,66 @@ LABELS = {
             "located_in": "is located in",
             "linked_to": "is linked to",
         },
+        "vendors": "What public records say",
+        "vendor": "Company",
+        "vendor_overall": "Overall",
+        "vendors_note": "The level follows fixed rules and covers these records only, not the news "
+        "or lawsuits in the findings below. A missing record is not proof of a clean history. "
+        "Breach data: Have I Been Pwned. Sanctions: the US list of organisations only.",
+        "vendor_not_checked": "Not checked",
+        "vendor_levels": {
+            "stop": "Stop and clarify",
+            "high": "Ask before you sign",
+            "low": "Small points to clarify",
+            "none": "No warning sign in the records",
+            "unclear": "Unclear, important records are missing",
+        },
+        "vendor_marks": {"stop": "Stop", "high": "Ask", "low": "Note", "none": "No sign"},
+        "vendor_areas": {
+            "registry": "Company register",
+            "sanctions": "Sanctions",
+            "breaches": "Known breaches",
+            "filings": "Reports to investors",
+            "exploited": "Attacked products",
+            "mail": "Protection against forged mail",
+            "contact": "Contact for security reports",
+        },
+        "vendor_unchecked": {
+            "failed": "the source could not be read",
+            "several": "several companies have this name, add the LEI number",
+            "missing": "no entry under this name, add the LEI number if there is one",
+            "other_forms": "it does not file form 8-K, as most foreign companies do not",
+            "no_number": "no CIK number given. Only companies listed in the US have one",
+        },
+        "vendor_kinds": {
+            "active": "{name} is registered and active, country: {country}.",
+            "inactive": "{name} is listed as inactive, country: {country}.",
+            "lapsed": "The entry in the register was due on {date} and was not renewed.",
+            "listed": "An organisation named {name} is on the US sanctions list ({programme}). "
+            "Check whether it is the same one.",
+            "not_listed": "No organisation with this name is among the {n} names of the US list.",
+            "breach": "{title}, {date}: {n} accounts. Data: {data}.",
+            "breach_unverified": "{title}, {date}: {n} accounts, not verified. Data: {data}.",
+            "no_breach": "Have I Been Pwned has no breach of this domain. It lists leaked "
+            "accounts, not every incident.",
+            "bankruptcy": "Reported bankruptcy or receivership on {date} (form 8-K, item {item}).",
+            "incident": "Reported a material cyber incident on {date} (form 8-K, item {item}).",
+            "delisting": "Reported a problem with its stock listing on {date} "
+            "(form 8-K, item {item}).",
+            "wrong_accounts": "Reported on {date} that earlier accounts cannot be relied on "
+            "(form 8-K, item {item}).",
+            "new_auditor": "Changed its auditor, reported on {date} (form 8-K, item {item}).",
+            "no_event": "No report of a cyber incident, bankruptcy or unreliable accounts in two "
+            "years (form 8-K).",
+            "exploited": "Flaws in its products that CISA listed as exploited in the past year: "
+            "{n}. The latest: {latest} in {product}, {date}.",
+            "not_exploited": "No flaw in its products was added to CISA's list of exploited "
+            "vulnerabilities in a year.",
+            "mail_protected": "Other servers are told to refuse or set aside forged mail (DMARC).",
+            "mail_open": "Forged mail in its name is not blocked by a DMARC rule.",
+            "contact": "It publishes a contact for security reports (security.txt).",
+            "no_contact": "It has no security.txt with a contact for security reports.",
+        },
         "rivals": "Competitors at a glance",
         "company": "Company",
         "price_changes": "Price changes",
@@ -516,6 +576,64 @@ LABELS = {
             "responds_to": "מגיב ל",
             "located_in": "נמצא ב",
             "linked_to": "קשור ל",
+        },
+        "vendors": "מה אומרים הרישומים הציבוריים",
+        "vendor": "חברה",
+        "vendor_overall": "סיכום",
+        "vendors_note": "הרמה נקבעת לפי כללים קבועים ומכסה רק את הרישומים האלה, ולא את החדשות "
+        "והתביעות שבממצאים בהמשך. רישום שחסר הוא לא הוכחה לעבר נקי. נתוני הפריצות: Have I Been "
+        'Pwned. סנקציות: רק רשימת הארגונים של ארה"ב.',
+        "vendor_not_checked": "לא נבדק",
+        "vendor_levels": {
+            "stop": "לעצור ולברר",
+            "high": "לשאול לפני שחותמים",
+            "low": "נקודות קטנות לבירור",
+            "none": "אין סימן אזהרה ברישומים",
+            "unclear": "לא ברור, חסרים רישומים חשובים",
+        },
+        "vendor_marks": {"stop": "לעצור", "high": "לשאול", "low": "לשים לב", "none": "אין סימן"},
+        "vendor_areas": {
+            "registry": "מרשם חברות",
+            "sanctions": "סנקציות",
+            "breaches": "פריצות ידועות",
+            "filings": "דיווחים למשקיעים",
+            "exploited": "מוצרים שהותקפו",
+            "mail": "הגנה מפני דואר מזויף",
+            "contact": "כתובת לדיווחי אבטחה",
+        },
+        "vendor_unchecked": {
+            "failed": "לא היה אפשר לקרוא את המקור",
+            "several": "יש כמה חברות בשם הזה, כדאי להוסיף מספר LEI",
+            "missing": "אין רישום בשם הזה, כדאי להוסיף מספר LEI אם יש",
+            "other_forms": "היא לא מגישה טופס 8-K, כמו רוב החברות הזרות",
+            "no_number": 'לא נמסר מספר CIK. רק לחברות שנסחרות בארה"ב יש כזה',
+        },
+        "vendor_kinds": {
+            "active": "{name} רשומה ופעילה, מדינה: {country}.",
+            "inactive": "{name} רשומה כלא פעילה, מדינה: {country}.",
+            "lapsed": "הרישום במרשם היה אמור להתחדש ב-{date} ולא חודש.",
+            "listed": 'ארגון בשם {name} מופיע ברשימת הסנקציות של ארה"ב ({programme}). צריך לבדוק '
+            "אם זה אותו ארגון.",
+            "not_listed": 'אין ארגון בשם הזה בין {n} השמות שברשימה של ארה"ב.',
+            "breach": "{title}, {date}: {n} חשבונות. המידע: {data}.",
+            "breach_unverified": "{title}, {date}: {n} חשבונות, לא מאומת. המידע: {data}.",
+            "no_breach": "אין ב-Have I Been Pwned פריצה לדומיין הזה. האתר מרכז חשבונות שדלפו, "
+            "ולא כל אירוע.",
+            "bankruptcy": "דיווחה על פשיטת רגל או כינוס נכסים ב-{date} (טופס 8-K, סעיף {item}).",
+            "incident": "דיווחה על אירוע סייבר מהותי ב-{date} (טופס 8-K, סעיף {item}).",
+            "delisting": "דיווחה על בעיה ברישום למסחר ב-{date} (טופס 8-K, סעיף {item}).",
+            "wrong_accounts": "דיווחה ב-{date} שאי אפשר להסתמך על דוחות קודמים (טופס 8-K, סעיף "
+            "{item}).",
+            "new_auditor": "החליפה רואה חשבון, לפי דיווח מ-{date} (טופס 8-K, סעיף {item}).",
+            "no_event": "אין דיווח על אירוע סייבר, פשיטת רגל או דוחות לא אמינים בשנתיים האחרונות "
+            "(טופס 8-K).",
+            "exploited": "פרצות במוצרים שלה ש-CISA הגדירה כמנוצלות בשנה האחרונה: {n}. האחרונה: "
+            "{latest} ב-{product}, {date}.",
+            "not_exploited": "שום פרצה במוצרים שלה לא נוספה בשנה לרשימת הפרצות המנוצלות של CISA.",
+            "mail_protected": "שרתים אחרים מתבקשים לחסום או להפריד דואר מזויף בשמה (DMARC).",
+            "mail_open": "אין כלל DMARC שחוסם דואר מזויף בשמה.",
+            "contact": "היא מפרסמת כתובת לדיווחי אבטחה (security.txt).",
+            "no_contact": "אין לה security.txt עם כתובת לדיווחי אבטחה.",
         },
         "rivals": "המתחרים במבט אחד",
         "company": "חברה",

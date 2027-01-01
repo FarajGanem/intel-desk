@@ -32,7 +32,8 @@ COLOURS = {
     "event": "#7a5b00",
     "place": "#59635d",
 }
-WIDTH, HEIGHT = 1000, 640
+WIDTH = 1000
+EDGE, SPACE = 10, 48  # around the picture, and between blocks that are not connected
 LEGAL = re.compile(r"[,.]?\s+(inc|ltd|llc|gmbh|corp|corporation|plc|sa|ag|bv|co)\.?$", re.I)
 
 
@@ -162,82 +163,137 @@ def box(entity: Entity) -> tuple[float, float]:
 
 
 def short(name: str) -> str:
-    return name if len(name) <= 26 else name[:25] + "…"
+    return name if len(name) <= 21 else name[:20] + "…"
 
 
 def arrange(network: Network) -> None:
-    """Connected names pull each other closer, all names push each other away.
+    """Names that are connected, directly or not, form one block. The blocks are put in rows.
 
-    It starts from a circle and uses no chance, so the same map always looks the same.
+    Nothing here is left to chance, so the same map always looks the same.
     """
-    nodes = network.entities
-    if not nodes:
-        return
-    count = len(nodes)
-    for n, node in enumerate(nodes):
-        turn = 2 * math.pi * n / count
-        node.x, node.y = WIDTH / 2 + 330 * math.cos(turn), HEIGHT / 2 + 210 * math.sin(turn)
-    place = {node.name: node for node in nodes}
-    ideal = math.sqrt(WIDTH * HEIGHT / count) * 0.85
-    for step in range(400):
-        moves = {node.name: [0.0, 0.0] for node in nodes}
-        for i, a in enumerate(nodes):
-            for b in nodes[i + 1 :]:
-                dx, dy = a.x - b.x, (a.y - b.y) * 1.6  # Boxes are wide, so rows need less room.
-                far = math.hypot(dx, dy) or 1.0
-                push = ideal * ideal / far
-                _shift(moves, a.name, b.name, dx / far * push, dy / far * push)
-        for relation in network.relations:
-            a, b = place[relation.source], place[relation.target]
-            dx, dy = a.x - b.x, a.y - b.y
-            far = math.hypot(dx, dy) or 1.0
-            pull = -far * far / ideal
-            _shift(moves, a.name, b.name, dx / far * pull, dy / far * pull)
-        heat = 60 * (1 - step / 400) + 1
-        for node in nodes:
-            dx, dy = moves[node.name]
-            dx, dy = dx + (WIDTH / 2 - node.x) * 0.4, dy + (HEIGHT / 2 - node.y) * 0.4
-            size = math.hypot(dx, dy) or 1.0
-            node.x += dx / size * min(size, heat)
-            node.y += dy / size * min(size, heat)
-            _inside(node)
-    for _ in range(300):
-        if not _separate(nodes):
-            break
+    blocks = []
+    for names in _blocks(network):
+        nodes = [node for node in network.entities if node.name in names]
+        pairs = {frozenset((r.source, r.target)) for r in network.relations if r.source in names}
+        blocks.append((nodes, *_grid(nodes, [tuple(sorted(pair)) for pair in pairs])))
+    blocks.sort(key=lambda block: (-block[2], -block[1], block[0][0].name))
+    rows: list[list] = []
+    for block in blocks:
+        for row in rows:
+            if sum(b[1] + SPACE for b in row) + block[1] <= WIDTH - 2 * EDGE:
+                row.append(block)
+                break
+        else:
+            rows.append([block])
+    top = EDGE
+    for row in rows:
+        spare = (WIDTH - 2 * EDGE - sum(b[1] for b in row)) / (len(row) + 1)
+        left = EDGE + spare
+        for nodes, wide, _ in row:
+            for node in nodes:
+                node.x, node.y = node.x + left, node.y + top
+            left += wide + spare
+        top += max(b[2] for b in row) + SPACE
 
 
-def _shift(moves: dict, a: str, b: str, dx: float, dy: float) -> None:
-    moves[a][0] += dx
-    moves[a][1] += dy
-    moves[b][0] -= dx
-    moves[b][1] -= dy
-
-
-def _inside(node: Entity) -> None:
-    wide, high = box(node)
-    node.x = min(max(node.x, wide / 2 + 8), WIDTH - wide / 2 - 8)
-    node.y = min(max(node.y, high / 2 + 8), HEIGHT - high / 2 - 8)
-
-
-def _separate(nodes: list[Entity]) -> bool:
-    """Move boxes that touch apart. True if any did."""
-    moved = False
-    for i, a in enumerate(nodes):
-        for b in nodes[i + 1 :]:
-            over_x = (box(a)[0] + box(b)[0]) / 2 + 62 - abs(a.x - b.x)
-            over_y = (box(a)[1] + box(b)[1]) / 2 + 22 - abs(a.y - b.y)
-            if over_x <= 0 or over_y <= 0:
-                continue
-            moved = True
-            if over_y <= over_x:
-                side = 1 if a.y >= b.y else -1
-                a.y, b.y = a.y + side * over_y / 2, b.y - side * over_y / 2
+def _blocks(network: Network) -> list[set[str]]:
+    blocks: list[set[str]] = []
+    for relation in network.relations:
+        joined = {relation.source, relation.target}
+        apart = []
+        for block in blocks:
+            if block & joined:
+                joined |= block
             else:
-                side = 1 if a.x >= b.x else -1
-                a.x, b.x = a.x + side * over_x / 2, b.x - side * over_x / 2
-            _inside(a)
-            _inside(b)
-    return moved
+                apart.append(block)
+        blocks = [*apart, joined]
+    return blocks
+
+
+def _grid(nodes: list[Entity], pairs: list[tuple[str, str]]) -> tuple[float, float]:
+    """Put one block on a grid, with short lines that avoid boxes and each other.
+
+    Every name tries every cell, and a move that makes the picture clearer stays.
+    """
+    pairs.sort()
+    wide = max(box(node)[0] for node in nodes) + 64
+    high = box(nodes[0])[1] + 58
+    fits = int((WIDTH - 2 * EDGE + 64) // wide)
+    columns = min(fits, max(2, math.ceil(math.sqrt(len(nodes) * 1.3))))
+    rows = math.ceil(len(nodes) / columns) + 1
+    cells = [(x * wide, y * high) for y in range(rows) for x in range(columns)]
+    busy = {name: sum(name in pair for pair in pairs) for name in (n.name for n in nodes)}
+    middle = ((columns - 1) * wide / 2, (rows - 1) * high / 2)
+    near = sorted(cells, key=lambda c: (math.dist(c, middle), c))
+    order = sorted(busy, key=lambda name: (-busy[name], name))
+    at = dict(zip(order, near, strict=False))
+    sizes = {node.name: box(node) for node in nodes}
+    cost = _mess(at, pairs, sizes)
+    for _ in range(12):
+        before = cost
+        for name in order:
+            for cell in cells:
+                here = at[name]
+                if cell == here:
+                    continue
+                other = next((n for n, c in at.items() if c == cell), None)
+                at[name] = cell
+                if other:
+                    at[other] = here
+                new = _mess(at, pairs, sizes)
+                if new < cost - 1e-6:
+                    cost = new
+                    continue
+                at[name] = here
+                if other:
+                    at[other] = cell
+        if cost == before:
+            break
+    left = min(at[n.name][0] - box(n)[0] / 2 for n in nodes)
+    top = min(y for _, y in at.values()) - box(nodes[0])[1] / 2
+    for node in nodes:
+        node.x, node.y = at[node.name][0] - left, at[node.name][1] - top
+    return (
+        max(n.x + box(n)[0] / 2 for n in nodes),
+        max(n.y + box(n)[1] / 2 for n in nodes),
+    )
+
+
+def _mess(at: dict, pairs: list[tuple[str, str]], sizes: dict) -> float:
+    """How hard the picture is to read: long lines, lines behind boxes, lines that cross."""
+    total = 0.0
+    lines = [(at[a], at[b], a, b) for a, b in pairs]
+    for i, (p, q, a, b) in enumerate(lines):
+        total += math.dist(p, q)
+        for name, centre in at.items():
+            if name != a and name != b and _hits(p, q, centre, sizes[name]):
+                total += 900
+        for r, s, c, d in lines[i + 1 :]:
+            if a not in (c, d) and b not in (c, d) and _cross(p, q, r, s):
+                total += 250
+    return total
+
+
+def _hits(p: tuple, q: tuple, centre: tuple, size: tuple) -> bool:
+    """Does the line from p to q pass through this box, or right beside it?"""
+    low, high = 0.0, 1.0
+    for axis in (0, 1):
+        half = size[axis] / 2 + 6
+        start, move = p[axis] - centre[axis], q[axis] - p[axis]
+        if not move:
+            if abs(start) >= half:
+                return False
+            continue
+        ends = sorted(((-half - start) / move, (half - start) / move))
+        low, high = max(low, ends[0]), min(high, ends[1])
+    return low < high
+
+
+def _cross(p: tuple, q: tuple, r: tuple, s: tuple) -> bool:
+    def side(a: tuple, b: tuple, c: tuple) -> float:
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    return side(p, q, r) * side(p, q, s) < 0 and side(r, s, p) * side(r, s, q) < 0
 
 
 def _edge(node: Entity, to_x: float, to_y: float) -> tuple[float, float]:

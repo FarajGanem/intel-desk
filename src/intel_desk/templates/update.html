@@ -14,6 +14,7 @@
 {% from "threats.html" import vulnerabilities, links with context %}
 {% from "rivals.html" import rivals with context %}
 {% from "trail.html" import trail with context %}
+{% from "vendors.html" import vendors with context %}
 {% from "lookalikes.html" import lookalikes with context %}
 <article>
 <p class="type">{{ t.update_title }}</p>
@@ -28,6 +29,7 @@
 {% if r.assessed %}<p class="draft">{{ t.draft }}</p>{% endif %}
 {% if r.task.software %}<p class="draft">{{ t.handling }}</p>{% endif %}
 {{ trail() }}
+{{ vendors() }}
 {{ rivals() }}
 {{ lookalikes() }}
 {{ vulnerabilities() }}
