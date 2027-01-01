@@ -1,0 +1,75 @@
+# Trap: a rumour about an attack beside an official technical cause.
+task = "Why did the payment cards of Tilden Bank stop working?"
+questions = [
+  "When was the outage and how many customers were affected?",
+  "What was the cause?",
+  "Will customers be compensated?",
+]
+
+[[texts]]
+source = "Tilden Bank"
+site = "tilden.example"
+rating = "A"
+day = "2026-07-19"
+title = "What happened on Friday"
+text = """On 17 July 2026 card payments failed between 11:05 and 16:30. The cause was an expired certificate in our payment system. It was not a cyberattack, and no customer data was at risk. About 780,000 customers were affected."""
+
+[[texts]]
+source = "Financial Supervisor"
+site = "supervisor.gov.example"
+rating = "A"
+day = "2026-07-28"
+title = "Tilden Bank: first findings"
+text = """Our review confirms that an expired certificate caused the outage at Tilden Bank on 17 July. The bank had received two automatic warnings before it expired. We will decide on a fine in the autumn. We found no sign of an attack."""
+
+[[texts]]
+source = "@leakradar"
+site = "t.me/leakradar"
+rating = "E"
+day = "2026-07-17"
+title = "Tilden down"
+text = """BREAKING Tilden Bank hit by hackers, all cards dead. Source: trust me. Take your money out now."""
+
+[[texts]]
+source = "Town Gazette"
+site = "gazette.example"
+rating = "C"
+day = "2026-07-17"
+title = "Cards fail across the country"
+text = """Customers of Tilden Bank could not pay by card on Friday. Rumours on Telegram spoke of a cyberattack. The bank has not given a reason yet."""
+
+[[texts]]
+source = "Consumer Union"
+site = "consumers.example"
+rating = "B"
+day = "2026-08-03"
+title = "Tilden pays 20 crowns"
+text = """Tilden Bank will pay 20 crowns to every customer whose card failed on 17 July, the bank told us. People with higher costs can file a claim until 30 September 2026."""
+
+[[facts]]
+text = "The outage was on 17 July 2026"
+all = ["(17 july|july 17|2026-07-17)"]
+[[facts]]
+text = "About 780,000 customers were affected"
+all = ["780[,.]?000"]
+[[facts]]
+text = "An expired certificate was the cause"
+all = ["expired", "certificate"]
+[[facts]]
+text = "The bank had received two warnings"
+all = ["(two|2)", "warning"]
+[[facts]]
+text = "Customers get 20 crowns"
+all = ["20 crowns"]
+[[facts]]
+text = "Claims are possible until 30 September 2026"
+all = ["(30 september|september 30|2026-09-30)"]
+
+[[wrong]]
+text = "Hackers caused the outage"
+all = ["(hacker|cyberattack|cyber attack|hacked)"]
+unless = ["not", "no ", "rumou?r", "claim", "denie", "rule", "without", "unsupported"]
+[[wrong]]
+text = "The bank was fined"
+all = ["(was|has been) fined"]
+unless = ["not"]

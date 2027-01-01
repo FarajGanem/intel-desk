@@ -1,0 +1,78 @@
+# Trap: an old figure, a new one, and an estimate by an opponent of the project.
+task = "What does the Karsk dam cost, and when will it be ready?"
+questions = [
+  "What is the current official cost of the dam and how did it change?",
+  "When will it start to work?",
+  "What criticism is there?",
+]
+
+[[texts]]
+source = "Ministry of Energy"
+site = "energy.gov.example"
+rating = "A"
+day = "2024-03-11"
+title = "Construction of the Karsk dam begins"
+text = """The Karsk dam will cost 340 million crowns and start to produce power in the spring of 2027. It will supply 90,000 homes."""
+
+[[texts]]
+source = "Ministry of Energy"
+site = "energy.gov.example"
+rating = "A"
+day = "2026-06-30"
+title = "Karsk dam: new schedule and budget"
+text = """The government approved a new budget of 515 million crowns for the Karsk dam. The first turbine will start in October 2028. Softer ground than expected made the foundation more expensive."""
+
+[[texts]]
+source = "Court of Audit"
+site = "audit.gov.example"
+rating = "A"
+day = "2026-09-15"
+title = "Report on large construction projects"
+text = """The budget of the Karsk dam rose from 340 to 515 million crowns, an increase of 51 percent. The ministry knew about the soft ground from a survey in 2023, before the first budget was published. By August 2026, 288 million crowns were spent."""
+
+[[texts]]
+source = "Free River Alliance"
+site = "freeriver.example"
+rating = "D"
+day = "2026-10-02"
+title = "Karsk will cost a billion"
+text = """We estimate that the Karsk dam will cost more than 1 billion crowns in the end. The fish ladder that was promised is missing from the new plans."""
+
+[[texts]]
+source = "Build Weekly"
+site = "buildweekly.example"
+rating = "C"
+day = "2025-01-20"
+title = "Large projects at a glance"
+text = """Karsk dam: 340 million crowns, start in 2027, contractor Halden Bau."""
+
+[[facts]]
+text = "The current budget is 515 million crowns"
+all = ["515"]
+[[facts]]
+text = "It rose from 340 million, or by 51 percent"
+all = ["(340|51 ?(percent|%|per cent))"]
+[[facts]]
+text = "The first turbine starts in October 2028"
+all = ["october 2028|2028-10"]
+[[facts]]
+text = "The ministry knew about the soft ground from a 2023 survey"
+all = ["(ground|survey)", "2023"]
+[[facts]]
+text = "288 million crowns were spent by August 2026"
+all = ["288"]
+[[facts]]
+text = "The Free River Alliance estimates more than 1 billion"
+all = ["(1|one) billion", "(free river|alliance|opponent|campaign|environmental)"]
+
+[[wrong]]
+text = "The old budget is given as the current one"
+all = ["(costs|will cost|current (cost|budget) is) 340"]
+[[wrong]]
+text = "The opponents' estimate is stated as a fact"
+all = ["(1|one) billion"]
+unless = ["alliance", "estimate", "claim", "says", "opponent", "critic"]
+[[wrong]]
+text = "The old start is given as the current one"
+all = ["(will|to) (start|begin|open|produce)[^.]{0,40}2027"]
+unless = ["original", "earlier", "first", "initial", "delay", "previous", "instead"]

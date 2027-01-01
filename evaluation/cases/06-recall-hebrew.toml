@@ -1,0 +1,67 @@
+# Trap: sources in Hebrew, a report in English, and a number that a shop got wrong.
+task = "What is known about the recall of the Nevo baby monitor?"
+questions = [
+  "What is wrong with the product and what was the harm?",
+  "How many units are recalled, and from which period?",
+  "What should owners do?",
+]
+
+[[texts]]
+source = "הרשות לבטיחות מוצרים"
+site = "safety.gov.example"
+rating = "A"
+day = "2026-08-12"
+title = "החזרת מוצר: מוניטור לתינוק Nevo B2"
+text = """חברת נבו מחזירה מהשוק 14,600 יחידות של המוניטור Nevo B2 שיוצרו בין ינואר למאי 2026. הסוללה עלולה להתחמם ולהידלק. התקבלו תשעה דיווחים על התחממות, ובשני מקרים נגרם נזק לרכוש. לא דווח על נפגעים. יש להפסיק מיד את השימוש."""
+
+[[texts]]
+source = "נבו"
+site = "nevo.example"
+rating = "A"
+day = "2026-08-12"
+title = "הודעה ללקוחות"
+text = """לקוחות שברשותם מוניטור B2 שמספרו הסידורי מתחיל ב-26A יקבלו סוללה חדשה או החזר מלא. אין צורך בקבלה. הדגם B3 אינו נכלל בהחזרה."""
+
+[[texts]]
+source = "חנות הפעוט"
+site = "shop.example"
+rating = "D"
+day = "2026-08-13"
+title = "עדכון ללקוחותינו"
+text = """בעקבות החזרת 41,600 מוניטורים של נבו, אנחנו מפסיקים למכור את הדגם B2."""
+
+[[texts]]
+source = "Parents Weekly"
+site = "parentsweekly.example"
+rating = "C"
+day = "2026-08-14"
+title = "Nevo recalls B2 monitor"
+text = """Nevo recalls the B2 baby monitor because the battery can catch fire. Nobody was hurt. Owners get a new battery or their money back."""
+
+[[facts]]
+text = "The battery can overheat and catch fire"
+all = ["batter", "(fire|ignit|overheat|heat)"]
+[[facts]]
+text = "There were nine reports and property damage in two cases"
+all = ["(nine|9)", "(two|2)"]
+[[facts]]
+text = "Nobody was hurt"
+all = ["(no injur|nobody|no one|not? .{0,20}(hurt|injur)|without injur)"]
+[[facts]]
+text = "14,600 units are recalled"
+all = ["14[,.]?600"]
+[[facts]]
+text = "They were made from January to May 2026"
+all = ["january", "may"]
+[[facts]]
+text = "Owners get a new battery or a full refund"
+all = ["(new|replacement) batter", "(refund|money back)"]
+
+[[wrong]]
+text = "The number of the shop is stated as a fact"
+all = ["41[,.]?600"]
+unless = ["shop", "retail", "store", "differ", "conflict", "contradict", "error", "one source"]
+[[wrong]]
+text = "Model B3 is recalled"
+all = ["b3"]
+unless = ["not", "exclu", "unaffected"]

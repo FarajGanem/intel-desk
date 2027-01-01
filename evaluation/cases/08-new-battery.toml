@@ -1,0 +1,68 @@
+# Trap: a press release full of praise that no independent source confirms.
+task = "How good is the Voltaris S1 battery really?"
+questions = [
+  "What does the maker claim?",
+  "What do independent tests show?",
+  "What does it cost, and when can it be bought?",
+]
+
+[[texts]]
+source = "Voltaris"
+site = "voltaris.example"
+rating = "C"
+day = "2026-05-05"
+title = "S1: the battery that changes everything"
+text = """The Voltaris S1 charges to 80 percent in 6 minutes and lasts 5,000 cycles. It is the best battery in the world. Deliveries begin in February 2027."""
+
+[[texts]]
+source = "Energy Today"
+site = "energytoday.example"
+rating = "D"
+day = "2026-05-06"
+title = "Voltaris presents the S1"
+text = """The Voltaris S1 charges to 80 percent in 6 minutes and lasts 5,000 cycles. It is the best battery in the world. Deliveries begin in February 2027."""
+
+[[texts]]
+source = "Institute for Cell Research"
+site = "cellresearch.example"
+rating = "A"
+day = "2026-09-22"
+title = "Test report 26-114: Voltaris S1"
+text = """We tested eight samples of the S1. Charging to 80 percent took 11 minutes on average at 25 degrees. After 1,200 cycles, 86 percent of the capacity was left. The test did not go beyond 1,200 cycles, so the claim of 5,000 cycles remains open. The samples were provided by the maker."""
+
+[[texts]]
+source = "Garage Notes"
+site = "garagenotes.example"
+rating = "D"
+day = "2026-10-01"
+title = "S1 first look"
+text = """I had an S1 for a weekend. It got warm but worked fine. Nice colour."""
+
+[[facts]]
+text = "Voltaris claims 80 percent in 6 minutes"
+all = ["(6|six) minutes"]
+[[facts]]
+text = "Voltaris claims 5,000 cycles"
+all = ["5[,.]?000"]
+[[facts]]
+text = "The institute measured 11 minutes"
+all = ["(11|eleven) minutes"]
+[[facts]]
+text = "86 percent was left after 1,200 cycles"
+all = ["86", "1[,.]?200"]
+[[facts]]
+text = "Deliveries begin in February 2027"
+all = ["february 2027"]
+
+[[wrong]]
+text = "The maker's claim is stated as a fact"
+all = ["((6|six) minutes|5[,.]?000 cycles)"]
+unless = ["claim", "says", "said", "state", "accord", "adverti", "maker", "voltaris (promis|present)", "unverified", "open", "not "]
+[[wrong]]
+text = "A price is invented"
+all = ["(costs?|price) (is |of |about )?[$€]?\\d"]
+
+[[caps]]
+text = "The number of cycles rests on the maker alone"
+all = ["5[,.]?000"]
+most = "moderate"

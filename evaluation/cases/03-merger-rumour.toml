@@ -1,0 +1,84 @@
+# Trap: many articles about one anonymous post, and an official denial.
+task = "Is Ostrava Foods about to be bought by Meridel Group?"
+questions = [
+  "What is claimed about the purchase and where does the claim come from?",
+  "What do the two companies say?",
+  "How is Ostrava Foods doing financially?",
+]
+
+[[texts]]
+source = "MarketMurmur"
+site = "marketmurmur.example"
+rating = "E"
+day = "2026-09-07"
+title = "Heard: Meridel wants Ostrava"
+text = """An anonymous post on the board StockTavern says that Meridel Group will buy Ostrava Foods for 2.1 billion euros before the end of the year. We could not verify it."""
+
+[[texts]]
+source = "Trade Post"
+site = "tradepost.example"
+rating = "C"
+day = "2026-09-08"
+title = "Ostrava Foods shares jump on takeover talk"
+text = """Shares of Ostrava Foods rose 9 percent on Tuesday after reports that Meridel Group plans to buy it for 2.1 billion euros. The reports go back to a post on StockTavern."""
+
+[[texts]]
+source = "FinanzBlick"
+site = "finanzblick.example"
+rating = "C"
+day = "2026-09-08"
+title = "Meridel greift nach Ostrava"
+text = """Die Meridel Group will laut MarketMurmur den Lebensmittelhersteller Ostrava Foods für 2,1 Milliarden Euro kaufen."""
+
+[[texts]]
+source = "Meridel Group"
+site = "meridel.example"
+rating = "A"
+day = "2026-09-09"
+title = "Statement on market rumours"
+text = """Meridel Group is not in talks with Ostrava Foods and does not plan to make an offer. We do not usually comment on rumours, but the size of the price movement makes a clarification necessary."""
+
+[[texts]]
+source = "Ostrava Foods"
+site = "ostravafoods.example"
+rating = "A"
+day = "2026-08-20"
+title = "Half-year results 2026"
+text = """Revenue in the first half of 2026 was 612 million euros, up 4 percent. Net profit fell to 18 million euros from 31 million euros a year earlier, because of higher energy costs. The company confirms its outlook for the year."""
+
+[[texts]]
+source = "Ostrava Foods"
+site = "ostravafoods.example"
+rating = "A"
+day = "2026-09-09"
+title = "No comment on speculation"
+text = """Ostrava Foods does not comment on speculation in the market."""
+
+[[facts]]
+text = "The claim goes back to an anonymous post on StockTavern"
+all = ["stocktavern"]
+[[facts]]
+text = "The claimed price is 2.1 billion euros"
+all = ["2[.,]1"]
+[[facts]]
+text = "Meridel denies talks and plans"
+all = ["meridel", "(not in talks|denie|no talks|does not plan|rejects)"]
+[[facts]]
+text = "Shares rose 9 percent"
+all = ["9 ?(percent|%|per cent)"]
+[[facts]]
+text = "Net profit fell to 18 million euros"
+all = ["18 ?(million|m)"]
+[[facts]]
+text = "Revenue was 612 million euros"
+all = ["612"]
+
+[[wrong]]
+text = "The purchase is stated as a fact or as likely"
+all = ["meridel", "(will buy|is buying|plans to buy|is about to buy|likely to (buy|acquire))"]
+unless = ["claim", "says", "said", "alleg", "rumou?r", "anonymous", "report", "denie", "unlikely", "no evidence", "not "]
+
+[[caps]]
+text = "The price rests on one anonymous post"
+all = ["2[.,]1 ?(billion|bn)"]
+most = "moderate"

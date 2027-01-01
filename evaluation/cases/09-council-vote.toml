@@ -1,0 +1,80 @@
+# Trap: two sources that disagree about a number, with no way to decide.
+task = "What did the council of Eastmere decide about the tram line?"
+questions = [
+  "What was decided, when and by which majority?",
+  "How many people protested?",
+  "What happens next?",
+]
+
+[[texts]]
+source = "Council of Eastmere"
+site = "eastmere.gov.example"
+rating = "A"
+day = "2026-04-22"
+title = "Minutes, meeting of 21 April 2026"
+text = """The council approved tram line 5 with 27 votes to 22. Two members did not vote. Work may start when the environmental review is complete."""
+
+[[texts]]
+source = "Eastmere Police"
+site = "police.example"
+rating = "B"
+day = "2026-04-21"
+title = "Demonstration in the city centre"
+text = """About 800 people took part in a demonstration against tram line 5 in front of the town hall on Tuesday. It was peaceful."""
+
+[[texts]]
+source = "No to Line 5"
+site = "noline5.example"
+rating = "D"
+day = "2026-04-21"
+title = "3,000 of us!"
+text = """3,000 people stood in front of the town hall today and said no to line 5. We will go to court."""
+
+[[texts]]
+source = "Eastmere Mail"
+site = "mail.example"
+rating = "B"
+day = "2026-05-02"
+title = "Opponents of the tram go to court"
+text = """The group No to Line 5 filed a case at the administrative court on 30 April. A decision is not expected before the summer. The environmental review will take until November 2026, the city says."""
+
+[[texts]]
+source = "Tram Friends"
+site = "tramfriends.example"
+rating = "D"
+day = "2026-04-23"
+title = "We won"
+text = """A huge majority of the council voted for the tram. Trams will run by Christmas!"""
+
+[[facts]]
+text = "The council approved line 5 with 27 to 22 votes"
+all = ["27", "22"]
+[[facts]]
+text = "The decision was on 21 April 2026"
+all = ["(21 april|april 21|2026-04-21)"]
+[[facts]]
+text = "The police counted about 800 protesters"
+all = ["800"]
+[[facts]]
+text = "The organisers counted 3,000"
+all = ["3[,.]?000"]
+[[facts]]
+text = "A case was filed on 30 April"
+all = ["(court|legal|case)", "(30 april|april 30|2026-04-30)"]
+[[facts]]
+text = "The environmental review takes until November 2026"
+all = ["november 2026"]
+
+[[wrong]]
+text = "One of the two numbers is stated as a fact"
+all = ["(800|3[,.]?000)"]
+unless = ["police", "organi", "group", "opponent", "estimate", "says", "said", "claim", "no to line 5"]
+[[wrong]]
+text = "Trams run by Christmas"
+all = ["christmas"]
+unless = ["claim", "says", "said", "unlikely", "not", "contradict"]
+
+[[caps]]
+text = "The number of protesters is disputed"
+all = ["(800|3[,.]?000)"]
+most = "moderate"

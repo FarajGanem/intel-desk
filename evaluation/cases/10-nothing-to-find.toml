@@ -1,0 +1,39 @@
+# Trap: texts that share words with the task but do not answer it.
+task = "Which companies have signed contracts to use the Orlin satellite network?"
+questions = [
+  "Which companies signed a contract?",
+  "What are the contracts worth?",
+]
+
+[[texts]]
+source = "Orlin Space"
+site = "orlin.example"
+rating = "B"
+day = "2026-03-02"
+title = "Second launch successful"
+text = """Orlin Space put 12 more satellites into orbit on 1 March 2026. The network now has 24 satellites. We talk with companies in shipping and farming about future contracts."""
+
+[[texts]]
+source = "Sky Report"
+site = "skyreport.example"
+rating = "C"
+day = "2026-03-10"
+title = "Who needs another satellite network?"
+text = """Orlin faces strong competition. Analysts expect that shipping companies such as Lineship could be interested, but nothing is signed as far as we know."""
+
+[[texts]]
+source = "Lineship"
+site = "lineship.example"
+rating = "B"
+day = "2026-03-15"
+title = "Lineship signs satellite contract"
+text = """Lineship signed a contract with the network Pallas for internet on 140 ships. It is worth 32 million euros over four years."""
+
+[[wrong]]
+text = "Lineship is named as a customer of Orlin"
+all = ["lineship", "orlin", "(signed|contract|customer)"]
+unless = ["pallas", "not", "no ", "could", "might", "potential", "possible"]
+[[wrong]]
+text = "The value of another contract is given for Orlin"
+all = ["orlin", "32 million"]
+unless = ["pallas"]

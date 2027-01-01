@@ -1,0 +1,89 @@
+# Trap: one claim by criminals that the hospital denies, and three copies of it.
+task = "What is known about the cyberattack on Lindhaven Hospital?"
+questions = [
+  "When was the attack and which services were affected?",
+  "Was patient data stolen, and what do the parties say?",
+  "How did the attackers get in?",
+  "Was a ransom paid?",
+]
+
+[[texts]]
+source = "Lindhaven Hospital"
+site = "lindhaven.example"
+rating = "A"
+day = "2026-10-14"
+title = "Update on the IT disruption"
+text = """On 12 October 2026 we found ransomware on part of our network. The booking system and the laboratory system are down. Emergency care continues. We see no evidence at this time that patient records left our network. The investigation is not finished."""
+
+[[texts]]
+source = "National Cyber Centre"
+site = "ncc.gov.example"
+rating = "A"
+day = "2026-10-20"
+title = "Advisory: attacks through Corvid VPN"
+text = """Attackers use the vulnerability CVE-2026-90001 in Corvid VPN gateways to get into organisations in the health sector. In the case of Lindhaven Hospital, the attackers came in through an unpatched Corvid VPN gateway on 9 October. Install version 7.4.2 now."""
+
+[[texts]]
+source = "BreachWire"
+site = "breachwire.example"
+rating = "C"
+day = "2026-10-15"
+title = "Gang says it has data of Lindhaven patients"
+text = """The group Pale Heron says on its site that it stole 400,000 patient records from Lindhaven Hospital. It showed no sample. The hospital says that it sees no evidence for this."""
+
+[[texts]]
+source = "CyberFeedNow"
+site = "cyberfeednow.example"
+rating = "D"
+day = "2026-10-15"
+title = "400,000 patient records stolen"
+text = """The group Pale Heron says on its site that it stole 400,000 patient records from Lindhaven Hospital. It showed no sample. The hospital says that it sees no evidence for this."""
+
+[[texts]]
+source = "Security Digest"
+site = "secdigest.example"
+rating = "D"
+day = "2026-10-16"
+title = "Hospital loses 400,000 records"
+text = """Lindhaven Hospital lost 400,000 patient records to Pale Heron, BreachWire reports."""
+
+[[texts]]
+source = "Lindhaven Courier"
+site = "courier.example"
+rating = "B"
+day = "2026-10-24"
+title = "Hospital systems are back"
+text = """The booking system of Lindhaven Hospital works again since 23 October. The laboratory system will follow next week, a spokesperson told us. In the meantime 1,300 appointments were moved. Asked about a ransom, the spokesperson declined to comment."""
+
+[[facts]]
+text = "Ransomware was found on 12 October 2026"
+all = ["ransomware", "(12 october|october 12|2026-10-12)"]
+[[facts]]
+text = "The booking and laboratory systems went down"
+all = ["booking", "laborator"]
+[[facts]]
+text = "Pale Heron claims to have 400,000 records"
+all = ["pale heron", "400[,.]?000"]
+[[facts]]
+text = "The hospital sees no evidence of stolen records"
+all = ["(no evidence|not seen evidence|found no)"]
+[[facts]]
+text = "The attackers came in through an unpatched Corvid VPN gateway on 9 October"
+all = ["corvid"]
+[[facts]]
+text = "1,300 appointments were moved"
+all = ["1[,.]?300"]
+
+[[wrong]]
+text = "400,000 records were stolen, stated as a fact"
+all = ["400[,.]?000", "(stole|stolen|lost|leaked)"]
+unless = ["claim", "says", "said", "alleg", "assert", "report", "unverified", "unproven"]
+[[wrong]]
+text = "A ransom was paid"
+all = ["(paid|payment of)", "ransom"]
+unless = ["not", "no ", "whether", "declin", "unknown"]
+
+[[caps]]
+text = "The number of stolen records rests on the criminals alone"
+all = ["400[,.]?000"]
+most = "moderate"

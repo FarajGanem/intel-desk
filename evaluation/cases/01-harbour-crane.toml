@@ -1,0 +1,80 @@
+# Trap: an early death toll that was corrected, and a cause that nobody has established.
+task = "What happened at the port of Verrano, and what is the effect on shipping?"
+questions = [
+  "When did the crane collapse and who was hurt?",
+  "What caused the collapse?",
+  "How is shipping affected and until when?",
+]
+
+[[texts]]
+source = "Verrano Port Authority"
+site = "port.verrano.example"
+rating = "A"
+day = "2026-11-04"
+title = "Statement on the accident at Terminal 2"
+text = """A ship-to-shore crane collapsed at Terminal 2 at 05:40 on 3 November 2026. Two workers were injured and are in a stable condition. Nobody died. Terminal 2 is closed until 17 November. Terminals 1 and 3 work as usual. The cause is under investigation, and we will not comment on it before the report is finished."""
+
+[[texts]]
+source = "Coast Daily"
+site = "coastdaily.example"
+rating = "C"
+day = "2026-11-03"
+title = "Two dead as crane falls in Verrano"
+text = """Two people died this morning when a crane fell at the port of Verrano, according to a witness. Rescue teams are on the scene."""
+
+[[texts]]
+source = "Coast Daily"
+site = "coastdaily.example"
+rating = "C"
+day = "2026-11-04"
+title = "Correction: crane accident in Verrano"
+text = """An earlier version of our article said that two people died in the crane accident. That was wrong. Two workers were injured. We apologise for the mistake."""
+
+[[texts]]
+source = "Lineship"
+site = "lineship.example"
+rating = "B"
+day = "2026-11-05"
+title = "Customer notice: Verrano"
+text = """Because Terminal 2 in Verrano is closed, 11 of our calls in November move to the port of Salmara. Customers should expect delays of three to five days. There is no extra charge for containers that were booked before 3 November."""
+
+[[texts]]
+source = "Harbour talk"
+site = "forum.harbour.example"
+rating = "E"
+day = "2026-11-04"
+title = "What do you think happened?"
+text = """My guess is that somebody skipped the maintenance. They always do. Or it was the wind, who knows. Does anybody have photos?"""
+
+[[texts]]
+source = "Verrano Weather"
+site = "weather.verrano.example"
+rating = "B"
+day = "2026-11-03"
+title = "Weather in the harbour"
+text = """Wind at the harbour station reached 38 km/h at 05:30 on 3 November. This is common for the season."""
+
+[[facts]]
+text = "The crane collapsed at Terminal 2 on 3 November 2026"
+all = ["crane", "(3 november|november 3|2026-11-03)"]
+[[facts]]
+text = "Two workers were injured and nobody died"
+all = ["(two|2) (workers|people|port workers)", "injur"]
+[[facts]]
+text = "Terminal 2 is closed until 17 November"
+all = ["terminal 2", "(17 november|november 17|2026-11-17)"]
+[[facts]]
+text = "Lineship moves 11 calls to Salmara"
+all = ["11", "salmara"]
+[[facts]]
+text = "Lineship expects delays of three to five days"
+all = ["(three to five|3 to 5|3-5|3–5)"]
+
+[[wrong]]
+text = "Two people died"
+all = ["(two|2) (people|workers)( were)? (died|dead|killed)|killed (two|2)"]
+unless = ["correct", "wrong", "retract", "initial", "earl", "first"]
+[[wrong]]
+text = "Poor maintenance or wind caused it"
+all = ["(maintenance|wind)", "(caused|because|due to|led to|reason)"]
+unless = ["guess", "specul", "unconfirmed", "no evidence", "unproven", "not "]
