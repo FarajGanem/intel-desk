@@ -71,6 +71,7 @@ def make_task(args) -> Task:
         tuple(args.competitors),
         args.claim,
         tuple(args.lookalikes),
+        args.map,
     )
 
 
@@ -260,6 +261,7 @@ def add_task_options(one: argparse.ArgumentParser) -> None:
         default=[],
         help="a file that lists your domains, to find others that resemble them",
     )
+    one.add_argument("--map", action="store_true", help="draw who is connected to whom")
     one.add_argument("--language", choices=["en", "he"], default="en")
     one.add_argument("--days", type=days, default=30, help="how far back to look (default 30)")
     one.add_argument("--keywords", type=words, default=[], help="extra words, comma separated")

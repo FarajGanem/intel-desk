@@ -12,12 +12,14 @@ from dataclasses import asdict
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup
 
 from .competitors import Rival
 from .grading import LIKELIHOOD
 from .labels import LABELS
 from .lookalikes import Impersonation
 from .models import Report, Update
+from .relations import COLOURS, svg
 from .rumours import Trail
 from .threats import attack, defang, navigator, stix
 from .vulnerabilities import URGENCY, by_product
@@ -38,6 +40,9 @@ SPREAD_COLUMNS = (
 LOOKALIKE_COLUMNS = (
     "level domain shown target how registered registrar abuse mail site parked unread named login "
     "leads_home news before checked"
+)
+CONNECTION_COLUMNS = (
+    "number source source_kind relation target target_kind stance publishers quote url"
 )
 JOB_COLUMNS = "company title department location opened news url"
 TEMPLATES = Path(__file__).parent / "templates"
@@ -78,6 +83,8 @@ def _view(report: Report | Update) -> dict:
             attack()["tactics"][key] for key in attack()["techniques"][number][1]
         ),
         "defang": defang,
+        "picture": lambda: Markup(svg(report.network, labels["entity_kinds"], labels["network"])),
+        "colours": COLOURS,
         "percentage": _percentage,
         "percent": LIKELIHOOD,
         "origins": len({item.origin for item in report.items if not item.same_as}),
@@ -153,6 +160,8 @@ def save(report: Report | Update, folder: Path) -> list[Path]:
         made.append(_save_trail(report.trail, folder / "spread.csv"))
     if any(one.found for one in report.impersonation):
         made.append(_save_lookalikes(report.impersonation, folder / "lookalikes.csv"))
+    if isinstance(report, Report) and report.network and report.network.relations:
+        made += _save_network(report, folder)
     if report.rivals:
         made += _save_rivals(report.rivals, folder)
     if report.threats.vulnerabilities:
@@ -212,6 +221,23 @@ def _save_lookalikes(results: list[Impersonation], path: Path) -> Path:
         for one in (one for result in results for one in result.found):
             writer.writerow(_cell(getattr(one, name)) for name in LOOKALIKE_COLUMNS.split())
     return path
+
+
+def _save_network(report: Report, folder: Path) -> list[Path]:
+    t = LABELS[report.task.language]
+    picture, table = folder / "map.svg", folder / "connections.csv"
+    picture.write_text(svg(report.network, t["entity_kinds"], t["network"]), encoding="utf-8")
+    kinds = {e.name: e.kind for e in report.network.entities}
+    items = {item.number: item for item in report.items}
+    with table.open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(CONNECTION_COLUMNS.split())
+        for r in report.network.relations:
+            ends = [r.source, kinds[r.source], r.kind, r.target, kinds[r.target]]
+            for q in r.quotes:
+                row = [r.number, *ends, r.stance, r.publishers, q.text, items[q.item].url]
+                writer.writerow(map(_cell, row))
+    return [picture, table]
 
 
 def _save_trail(trail: Trail, path: Path) -> Path:

@@ -218,6 +218,9 @@ class Desk:
             cited = {q.item for f in report.findings for q in f.evidence}
             report.threats.traces = traces([i for i in items if i.number in cited])
             self.analyst.link(report, [f for f in report.findings if f.kind != "excerpt"])
+        if task.mapped and items:
+            state.step("Mapping who is connected to whom")
+            self.analyst.connect(report)
         report.cost = self.analyst.cost
         report.collected = raw
         save(report, folder)

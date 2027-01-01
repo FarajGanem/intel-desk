@@ -33,6 +33,8 @@ FILES = {
     "prices.csv": "text/csv",
     "jobs.csv": "text/csv",
     "lookalikes.csv": "text/csv",
+    "connections.csv": "text/csv",
+    "map.svg": "image/svg+xml",
     "stix.json": "application/json",
     "attack-layer.json": "application/json",
 }
@@ -151,6 +153,7 @@ def create_app(
         kind: Annotated[Literal["question", "claim"], Form()] = "question",
         companies: Annotated[str, Form(max_length=5000)] = "",
         brands: Annotated[str, Form(max_length=2000)] = "",
+        mapped: Annotated[bool, Form()] = False,
         repeat: Annotated[Literal["", "6h", "1d", "1w"], Form()] = "",
     ):
         own_page_only(request)
@@ -182,6 +185,7 @@ def create_app(
             companies=rivals,
             claim=kind == "claim",
             brands=domains,
+            mapped=mapped,
         )
         if repeat:
             watch = watches.add(job, interval(repeat))

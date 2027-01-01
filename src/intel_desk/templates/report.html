@@ -13,6 +13,7 @@
 {% from "parts.html" import cite, quote, marks, register with context %}
 {% from "threats.html" import vulnerabilities, links with context %}
 {% from "rivals.html" import rivals with context %}
+{% from "network.html" import network with context %}
 {% from "trail.html" import trail with context %}
 {% from "lookalikes.html" import lookalikes with context %}
 {% macro bullets(title, entries) %}{% if entries %}<h2>{{ title }}</h2><ul>{% for entry in entries %}<li><bdi>{{ entry }}</bdi></li>{% endfor %}</ul>{% endif %}{% endmacro %}
@@ -69,6 +70,7 @@
 {% for e in r.events %}<tr><td>{{ e.date }}</td><td>{{ e.text }}</td><td>{{ cite(e.quote.item) }}</td></tr>{% endfor %}
 </table>
 {% endif %}
+{{ network() }}
 {{ links() }}
 {{ bullets(t.alternatives, r.alternatives) }}
 {{ bullets(t.gaps, r.gaps) }}

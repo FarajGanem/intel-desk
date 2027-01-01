@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .competitors import Company, Rival
     from .lookalikes import Brand, Impersonation
+    from .relations import Network
     from .rumours import Trail
     from .software import Software
     from .vulnerabilities import Vulnerability
@@ -30,6 +31,7 @@ class Task:
     companies: tuple[Company, ...] = ()  # competitors whose prices and jobs are compared
     claim: bool = False  # the text is a claim that has to be traced, not a question
     brands: tuple[Brand, ...] = ()  # your domains, to look for others that resemble them
+    mapped: bool = False  # draw a map of who is connected to whom
     after: dt.datetime | None = None  # a repeated check looks back only to the one before it
 
     @property
@@ -177,6 +179,7 @@ class Report:
     cost: float = 0.0
     created: dt.datetime = field(default_factory=lambda: dt.datetime.now(dt.UTC))
     collected: list[Item] = field(default_factory=list)  # everything read, for a watch
+    network: Network | None = None
     threats: Threats = field(default_factory=Threats)
     rivals: list[Rival] = field(default_factory=list)
     trail: Trail | None = None

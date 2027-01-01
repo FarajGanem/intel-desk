@@ -30,3 +30,4 @@ tr:target { background: #fbf3dc; }
 @page { margin: 18mm 16mm; }
 @media print { body { background: #fff; font-size: 11pt; } article { margin: 0; padding: 0; border: 0; max-width: none; } a { color: inherit; } }
 .before { color: #59635d; } .major { color: #97370f; font-weight: 600; }
+.map { overflow-x: auto; } .map svg { display: block; width: 100%; min-width: 620px; height: auto; }

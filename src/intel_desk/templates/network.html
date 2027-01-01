@@ -1,0 +1,16 @@
+{# The map of connections and the quotes behind its lines. #}
+{% from "parts.html" import cite with context %}
+{% macro network() %}
+{% if r.network %}
+<h2>{{ t.network }}</h2>
+{% if r.network.relations %}
+<div class="map">{{ picture() }}</div>
+<p class="small">{{ t.network_note }}</p>
+<table><tr><th>#</th><th>{{ t.connection }}</th><th>{{ t.proof }}</th></tr>
+{% for x in r.network.relations %}<tr><td>{{ x.number }}</td><td><bdi><b>{{ x.source }}</b></bdi> {{ t.relations[x.kind] }} <bdi><b>{{ x.target }}</b></bdi>{% if x.stance != "stated" %}<br><span class="small">{{ t.stances_shown[x.stance] }}</span>{% endif %}</td><td>{% for q in x.quotes %}“<bdi>{{ q.text }}</bdi>” {{ cite(q.item) }}{{ "<br>"|safe if not loop.last }}{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p>{{ t.network_none }}</p>{% endif %}
+{% if r.network.left_out %}<p class="small">{{ t.network_left_out.format(n=r.network.left_out) }}</p>{% endif %}
+{% endif %}
+{% endmacro %}
